@@ -31,6 +31,8 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 ## Changelog
 
 ### **WORK IN PROGRESS**
+* (Schimi1983) Event titles in data.html are escaped now, so calendar texts cannot inject HTML or scripts into visualizations
+* (Schimi1983) Calendar passwords are no longer readable by other adapters (protectedNative)
 - (copilot) Adapter requires node.js >= 22.19.0 now
 * (GermanBluefox) Fixed 'get state error: Connection is closed' warning on scheduled runs (#630)
 <!--
