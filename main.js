@@ -11,6 +11,7 @@ const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const adapterName = require('./package.json').name.split('.').pop();
 const cloneEvent = require('./lib/cloneEvent');
+const isCalendarData = require('./lib/isCalendarData');
 
 let adapter;
 let stopped = false;
@@ -145,9 +146,7 @@ function startAdapter(options) {
 
 function trackPending(promise) {
     pending.add(promise);
-    promise
-        .catch(err => adapter.log.debug(`State operation failed: ${err}`))
-        .finally(() => pending.delete(promise));
+    promise.catch(err => adapter.log.debug(`State operation failed: ${err}`)).finally(() => pending.delete(promise));
     return promise;
 }
 
@@ -467,6 +466,11 @@ async function getICal(urlOrFile, user, pass, sslignore, calName, cb) {
                     }
                 }
 
+                if (data && !isCalendarData(data)) {
+                    // e.g. an HTML login page with HTTP 200: do not overwrite the cache, use the cached file instead
+                    throw new Error('Received content is not a calendar (BEGIN:VCALENDAR missing)');
+                }
+
                 if (data) {
                     try {
                         fs.writeFileSync(cachedFilename, data, 'utf-8');
@@ -530,11 +534,23 @@ function checkICal(urlOrFile, user, pass, sslignore, calName, filter, cb) {
             return;
         }
 
+        if (!isCalendarData(_data)) {
+            adapter.log.warn(`"${urlOrFile}" is not a calendar file (BEGIN:VCALENDAR missing)`);
+            cb('not a calendar file', calName);
+            return;
+        }
+
         adapter.log.debug(`File read successfully ${urlOrFile}`);
 
         try {
             ical.parseICS(_data, (err, data) => {
                 if (stopped) {
+                    return;
+                }
+                if (err) {
+                    // a broken file must count as error, so the event states are not reset
+                    adapter.log.warn(`Cannot parse "${urlOrFile}": ${err}`);
+                    cb(err, calName);
                     return;
                 }
                 if (data) {
@@ -566,7 +582,7 @@ function checkICal(urlOrFile, user, pass, sslignore, calName, filter, cb) {
             });
         } catch (e) {
             adapter.log.error(`Cannot parse ics file: ${e}`);
-            cb(err, calName);
+            cb(e, calName);
         }
     });
 }
@@ -1380,6 +1396,8 @@ function readAll() {
     datesArray = [];
     let count = 0;
     let errCnt = 0;
+    // only calendars with a URL are read, so only they can fail
+    const calendarsToRead = (adapter.config.calendars || []).filter(cal => cal.url).length;
 
     // Set all events as not processed
     for (let j = 0; j < events.length; j++) {
@@ -1407,7 +1425,7 @@ function readAll() {
                         }
                         // If all calendars are processed
                         if (!--count) {
-                            if (errCnt === adapter.config.calendars.length) {
+                            if (errCnt === calendarsToRead) {
                                 adapter.log.info('All calenders could not be processed, Do not clean up events');
                                 scheduleStop();
                                 return;
@@ -1789,9 +1807,11 @@ async function setState(id, val, ack, cb) {
 
                 adapter.log.info(`Set ${id} to ${val} with ack=${ack}`);
                 await adapter.setForeignStateAsync(id, val, ack);
+            } else {
+                adapter.log.warn(`Cannot set "${id}": object does not exist`);
             }
-        } catch {
-            // Ignore error
+        } catch (err) {
+            adapter.log.warn(`Cannot set "${id}": ${err}`);
         }
     }
     cb && cb();
