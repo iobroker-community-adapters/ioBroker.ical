@@ -31,6 +31,8 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 ## Changelog
 
 ### **WORK IN PROGRESS**
+* (Schimi1983) An HTML page (e.g. a login page) is no longer read as an empty calendar, the cached calendar is used instead and the event states keep their values
+* (Schimi1983) Unreadable calendars and failed writes to configured target states are logged now
 - (copilot) Adapter requires node.js >= 22.19.0 now
 * (GermanBluefox) Fixed 'get state error: Connection is closed' warning on scheduled runs (#630)
 <!--
