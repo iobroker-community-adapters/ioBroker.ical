@@ -11,6 +11,7 @@ const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const adapterName = require('./package.json').name.split('.').pop();
 const cloneEvent = require('./lib/cloneEvent');
+const { escapeHtml, safeCssColor } = require('./lib/htmlEscape');
 
 let adapter;
 let stopped = false;
@@ -145,9 +146,7 @@ function startAdapter(options) {
 
 function trackPending(promise) {
     pending.add(promise);
-    promise
-        .catch(err => adapter.log.debug(`State operation failed: ${err}`))
-        .finally(() => pending.delete(promise));
+    promise.catch(err => adapter.log.debug(`State operation failed: ${err}`)).finally(() => pending.delete(promise));
     return promise;
 }
 
@@ -1940,7 +1939,8 @@ function brSeparatedList(datesArray) {
         let apptmColor = color;
 
         if (datesArray[i]._object && datesArray[i]._object['color'] !== undefined) {
-            apptmColor = datesArray[i]._object['color'];
+            // COLOR comes from the calendar, only accept plain color values
+            apptmColor = safeCssColor(datesArray[i]._object['color'], color);
         }
 
         if (adapter.config.addColorBox) {
@@ -1952,7 +1952,7 @@ function brSeparatedList(datesArray) {
         if (text) {
             text += '<br/>\n';
         }
-        text += `${xfix.prefix + apptmBlock + date.text + xfix.suffix} ${datesArray[i].event}</span>${adapter.config.colorize ? '</span>' : ''}`;
+        text += `${xfix.prefix + apptmBlock + date.text + xfix.suffix} ${escapeHtml(datesArray[i].event)}</span>${adapter.config.colorize ? '</span>' : ''}`;
     }
 
     return text;
