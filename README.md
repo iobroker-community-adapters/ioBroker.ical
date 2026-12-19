@@ -35,6 +35,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 * (Schimi1983) Unreadable calendars and failed writes to configured target states are logged now
 - (copilot) Adapter requires node.js >= 22.19.0 now
 * (GermanBluefox) Fixed 'get state error: Connection is closed' warning on scheduled runs (#630)
+* (GermanBluefox) Updated node-ical from 0.27.3 to 0.27.7 and @iobroker/adapter-core to 3.5.0
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
