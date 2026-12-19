@@ -28,7 +28,7 @@ describe('cloneEvent', () => {
     });
 });
 
-const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl } = require('./lib/calendarUtils');
+const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl, includeSeriesStart } = require('./lib/calendarUtils');
 
 describe('calendarUtils', () => {
     describe('getPreviewEnd', () => {
@@ -82,6 +82,48 @@ describe('calendarUtils', () => {
             assert.ok(isRemoteUrl('HTTPS://example.com/a.ics'));
             assert.ok(!isRemoteUrl('/opt/iobroker/cal.ics'));
             assert.ok(!isRemoteUrl('holidays.ics'));
+        });
+    });
+
+    describe('includeSeriesStart', () => {
+        const from = new Date(2026, 11, 18);
+        const to = new Date(2026, 11, 28);
+
+        it('adds DTSTART if the rule returns no date (#718, UNTIL before DTSTART)', () => {
+            const start = new Date(2026, 11, 20);
+            const dates = includeSeriesStart([], start, from, to, true);
+            assert.deepStrictEqual(
+                dates.map(d => d.getTime()),
+                [start.getTime()],
+            );
+        });
+
+        it('does not duplicate DTSTART that is already an occurrence', () => {
+            const start = new Date(2026, 11, 20, 8, 0);
+            const next = new Date(2026, 11, 21, 8, 0);
+            const dates = includeSeriesStart([new Date(start), next], start, from, to, false);
+            assert.strictEqual(dates.length, 2);
+        });
+
+        it('compares all-day events by local date', () => {
+            const start = new Date(2026, 11, 20);
+            const sameDayOtherTime = new Date(2026, 11, 20, 1, 0);
+            assert.strictEqual(includeSeriesStart([sameDayOtherTime], start, from, to, true).length, 1);
+        });
+
+        it('ignores DTSTART outside of the window', () => {
+            const start = new Date(2026, 0, 1);
+            assert.deepStrictEqual(includeSeriesStart([], start, from, to, true), []);
+        });
+
+        it('keeps the dates sorted', () => {
+            const start = new Date(2026, 11, 20, 8, 0);
+            const later = new Date(2026, 11, 22, 8, 0);
+            const dates = includeSeriesStart([later], start, from, to, false);
+            assert.deepStrictEqual(
+                dates.map(d => d.getTime()),
+                [start.getTime(), later.getTime()],
+            );
         });
     });
 });

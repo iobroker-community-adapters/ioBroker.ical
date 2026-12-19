@@ -11,7 +11,7 @@ const os = require('node:os');
 const utils = require('@iobroker/adapter-core');
 const adapterName = require('./package.json').name.split('.').pop();
 const cloneEvent = require('./lib/cloneEvent');
-const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl } = require('./lib/calendarUtils');
+const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl, includeSeriesStart } = require('./lib/calendarUtils');
 const { escapeHtml, safeCssColor } = require('./lib/htmlEscape');
 const isCalendarData = require('./lib/isCalendarData');
 const { stringifyTable } = require('./lib/serializeTable');
@@ -638,6 +638,7 @@ async function processData(data, realnow, startpreview, endpreview, now2, calNam
                 let dates = [];
                 try {
                     dates = ev.rrule.between(now3, endpreview, true);
+                    dates = includeSeriesStart(dates, ev.start, now3, endpreview, ev.datetype === 'date');
                 } catch (e) {
                     adapter.log
                         .error(`Issue detected in RRule, event ignored; Please forward debug information to iobroker.ical developer: ${e.stack}
