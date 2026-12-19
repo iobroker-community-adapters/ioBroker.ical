@@ -33,6 +33,11 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Schimi1983) Fixed translations of the remaining time of running events: correct Russian plural forms, Italian/French/Spanish no longer use "left" as a direction, Portuguese texts added
+* (Schimi1983) Fixed Russian texts for "in 3-6 days" (were one day off) and "four weeks left"
+* (Schimi1983) Polish can be selected as language for the HTML output
+
 ### 1.22.0 (2026-12-19)
 * (Schimi1983) Calendar links starting with webcal:// (e.g. Apple iCloud) are supported now (#604)
 * (Schimi1983) Events later on the last preview day are recognized now, "later" also works with 0 preview days (#754)

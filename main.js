@@ -14,6 +14,7 @@ const cloneEvent = require('./lib/cloneEvent');
 const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl } = require('./lib/calendarUtils');
 const { escapeHtml, safeCssColor } = require('./lib/htmlEscape');
 const isCalendarData = require('./lib/isCalendarData');
+const { formatTimeLeft } = require('./lib/timeLeft');
 
 let adapter;
 let stopped = false;
@@ -182,6 +183,7 @@ const dictionary = {
         de: 'Heute',
         ru: 'Сегодня',
         nl: 'Vandaag',
+        pt: 'Hoje',
     },
     tomorrow: {
         en: 'Tomorrow',
@@ -192,6 +194,7 @@ const dictionary = {
         de: 'Morgen',
         ru: 'Завтра',
         nl: 'Morgen',
+        pt: 'Amanhã',
     },
     dayafter: {
         en: 'Day After Tomorrow',
@@ -202,151 +205,128 @@ const dictionary = {
         de: 'Übermorgen',
         ru: 'Послезавтра',
         nl: 'Overmorgen',
+        pt: 'Depois de amanhã',
     },
     '3days': {
         en: 'In 3 days',
         it: 'In 3 giorni',
         es: 'En 3 días',
-        pl: 'W 3 dni',
+        pl: 'Za 3 dni',
         fr: 'Dans 3 jours',
         de: 'In 3 Tagen',
-        ru: 'Через 2 дня',
+        ru: 'Через 3 дня',
         nl: 'Over 3 dagen',
+        pt: 'Em 3 dias',
     },
     '4days': {
         en: 'In 4 days',
         it: 'In 4 giorni',
         es: 'En 4 días',
-        pl: 'W 4 dni',
+        pl: 'Za 4 dni',
         fr: 'Dans 4 jours',
         de: 'In 4 Tagen',
-        ru: 'Через 3 дня',
+        ru: 'Через 4 дня',
         nl: 'Over 4 dagen',
+        pt: 'Em 4 dias',
     },
     '5days': {
         en: 'In 5 days',
         it: 'In 5 giorni',
         es: 'En 5 días',
-        pl: 'W ciągu 5 dni',
+        pl: 'Za 5 dni',
         fr: 'Dans 5 jours',
         de: 'In 5 Tagen',
-        ru: 'Через 4 дня',
+        ru: 'Через 5 дней',
         nl: 'Over 5 dagen',
+        pt: 'Em 5 dias',
     },
     '6days': {
         en: 'In 6 days',
         it: 'In 6 giorni',
         es: 'En 6 días',
-        pl: 'W ciągu 6 dni',
+        pl: 'Za 6 dni',
         fr: 'Dans 6 jours',
         de: 'In 6 Tagen',
-        ru: 'Через 5 дней',
+        ru: 'Через 6 дней',
         nl: 'Over 6 dagen',
+        pt: 'Em 6 dias',
     },
     oneweek: {
         en: 'In one week',
         it: 'In una settimana',
         es: 'En una semana',
-        pl: 'W jeden tydzień',
+        pl: 'Za tydzień',
         fr: 'Dans une semaine',
         de: 'In einer Woche',
         ru: 'Через неделю',
         nl: 'Binnen een week',
+        pt: 'Em uma semana',
     },
     '1week_left': {
         en: 'One week left',
-        it: 'Manca una settimana',
+        it: 'Ancora una settimana',
         es: 'Queda una semana',
         pl: 'Został jeden tydzień',
-        fr: 'Reste une semaine',
+        fr: 'Encore une semaine',
         de: 'Noch eine Woche',
         ru: 'Ещё неделя',
         nl: 'Over een week',
+        pt: 'Falta uma semana',
     },
     '2week_left': {
         en: 'Two weeks left',
-        it: 'Due settimane rimaste',
-        es: 'Dos semanas restantes',
+        it: 'Ancora due settimane',
+        es: 'Quedan dos semanas',
         pl: 'Zostały dwa tygodnie',
-        fr: 'Il reste deux semaines',
+        fr: 'Encore deux semaines',
         de: 'Noch zwei Wochen',
         ru: 'Ещё две недели',
         nl: 'Over twee weken',
+        pt: 'Faltam duas semanas',
     },
     '3week_left': {
         en: 'Three weeks left',
-        it: 'Tre settimane rimanenti',
-        es: 'Tres semanas quedan',
+        it: 'Ancora tre settimane',
+        es: 'Quedan tres semanas',
         pl: 'Pozostały trzy tygodnie',
-        fr: 'Trois semaines restantes',
+        fr: 'Encore trois semaines',
         de: 'Noch drei Wochen',
         ru: 'Ещё три недели',
         nl: 'Over drie weken',
+        pt: 'Faltam três semanas',
     },
     '4week_left': {
         en: 'Four weeks left',
-        it: 'Quattro settimane rimaste',
-        es: 'Cuatro semanas quedan',
+        it: 'Ancora quattro settimane',
+        es: 'Quedan cuatro semanas',
         pl: 'Pozostały cztery tygodnie',
-        fr: 'Quatre semaines à gauche',
+        fr: 'Encore quatre semaines',
         de: 'Noch vier Wochen',
-        ru: 'Ещё три недели',
+        ru: 'Ещё четыре недели',
         nl: 'Over vier weken',
+        pt: 'Faltam quatro semanas',
     },
     '5week_left': {
         en: 'Five weeks left',
-        it: 'Cinque settimane rimaste',
+        it: 'Ancora cinque settimane',
         es: 'Quedan cinco semanas',
         pl: 'Pozostało pięć tygodni',
-        fr: 'Cinq semaines à gauche',
+        fr: 'Encore cinq semaines',
         de: 'Noch fünf Wochen',
         ru: 'Ещё пять недель',
         nl: 'Over vijf weken',
+        pt: 'Faltam cinco semanas',
     },
     '6week_left': {
         en: 'Six weeks left',
-        it: 'Sei settimane a sinistra',
-        es: 'Seis semanas restantes',
+        it: 'Ancora sei settimane',
+        es: 'Quedan seis semanas',
         pl: 'Pozostało sześć tygodni',
-        fr: 'Six semaines à gauche',
+        fr: 'Encore six semaines',
         de: 'Noch sechs Wochen',
         ru: 'Ещё шесть недель',
         nl: 'Over zes weken',
-    },
-    left: {
-        en: 'left',
-        it: 'sinistra',
-        es: 'izquierda',
-        pl: 'lewo',
-        fr: 'la gauche',
-        de: ' ',
-        ru: 'осталось',
-        nl: 'over',
-    },
-    still: { en: ' ', it: '', es: '', pl: '', fr: '', de: 'Noch', ru: ' ', nl: 'nog' },
-    days: { en: 'days', it: 'Giorni', es: 'dias', pl: 'dni', fr: 'journées', de: 'Tage', ru: 'дней', nl: 'dagen' },
-    day: { en: 'day', it: 'giorno', es: 'día', pl: 'dzień', fr: 'journée', de: 'Tag', ru: 'день', nl: 'dag' },
-    hours: { en: 'hours', it: 'ore', es: 'horas', pl: 'godziny', fr: 'heures', de: 'Stunden', ru: 'часов', nl: 'uren' },
-    hour: { en: 'hour', it: 'ora', es: 'hora', pl: 'godzina', fr: 'heure', de: 'Stunde', ru: 'час', nl: 'uur' },
-    minute: {
-        en: 'minute',
-        it: 'minuto',
-        es: 'minuto',
-        pl: 'minuta',
-        fr: 'minute',
-        de: 'Minute',
-        ru: 'минута',
-        nl: 'minuut',
-    },
-    minutes: {
-        en: 'minutes',
-        it: 'minuti',
-        es: 'minutos',
-        pl: 'minutos',
-        fr: 'minutes',
-        de: 'Minuten',
-        ru: 'минуты',
-        nl: 'minuten',
+        pt: 'Faltam seis semanas',
     },
 };
 
@@ -1677,7 +1657,6 @@ function formatDate(_date, _end, withTime, fullDay) {
 
         let text;
         if (adapter.config.replaceDates) {
-            const _left = _('left') !== ' ' ? ` ${_('left')}` : '';
             if (daysleft === 42) {
                 text = _('6week_left');
             } else if (daysleft === 35) {
@@ -1691,39 +1670,11 @@ function formatDate(_date, _end, withTime, fullDay) {
             } else if (daysleft === 7) {
                 text = _('1week_left');
             } else if (daysleft >= 1) {
-                if (adapter.config.language === 'ru') {
-                    const c = daysleft % 10;
-                    const cc = Math.floor(daysleft / 10) % 10;
-                    if (daysleft === 1) {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${daysleft} ${_('day')}${_left}`;
-                    } else if (cc > 1 && (c > 1 || c < 5)) {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${daysleft} дня${_left}`;
-                    } else {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${daysleft} ${_('days')}${_left}`;
-                    }
-                } else {
-                    text = `${_('still') !== ' ' ? _('still') : ''} ${daysleft} ${daysleft === 1 ? _('day') : _('days')}${_left}`;
-                }
+                text = formatTimeLeft(daysleft, 'day', adapter.config.language);
             } else if (hoursleft >= 1) {
-                if (adapter.config.language === 'ru') {
-                    const c = hoursleft % 10;
-                    const cc = Math.floor(hoursleft / 10) % 10;
-                    if (hoursleft === 1) {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${hoursleft} ${_('hour')}${_left}`;
-                    } else if (cc !== 1 && (c > 1 || c < 5)) {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${hoursleft} часа${_left}`;
-                    } else {
-                        text = `${_('still') !== ' ' ? _('still') : ''} ${hoursleft} ${_('hours')}${_left}`;
-                    }
-                } else {
-                    text = `${_('still') !== ' ' ? _('still') : ''} ${hoursleft} ${hoursleft === 1 ? _('hour') : _('hours')}${_left}`;
-                }
+                text = formatTimeLeft(hoursleft, 'hour', adapter.config.language);
             } else {
-                //if (adapter.config.language === 'ru') {
-                // Todo: Russian
-                //} else {
-                text = `${_('still') !== ' ' ? _('still') : ''} ${minutesleft} ${minutesleft === 1 ? _('minute') : _('minutes')}${_left}`;
-                //}
+                text = formatTimeLeft(minutesleft, 'minute', adapter.config.language);
             }
         } else {
             if (_end.getHours() === 0 && _end.getMinutes() === 0 && _end.getSeconds() === 0 && fullDay) {
