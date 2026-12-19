@@ -1,4 +1,7 @@
 # Older changes
+## 1.20.0 (2026-04-07)
+* (jens-maus) Replaced axios usage with node.js built-in fetch
+
 ## 1.19.8 (2026-04-03)
 * (jens-maus) Update node-ical from 0.25.5 to 0.26.0
 
