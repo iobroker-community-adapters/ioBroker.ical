@@ -216,6 +216,9 @@
       }
     ]
   },
+  "protectedNative": [
+    "calendars"
+  ],
   "instanceObjects": [
     {
       "_id": "",

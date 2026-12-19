@@ -31,10 +31,15 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 ## Changelog
 
 ### **WORK IN PROGRESS**
+* (Schimi1983) Event titles in data.html are escaped now, so calendar texts cannot inject HTML or scripts into visualizations
+* (Schimi1983) Calendar passwords are no longer readable by other adapters (protectedNative)
+* (Schimi1983) An HTML page (e.g. a login page) is no longer read as an empty calendar, the cached calendar is used instead and the event states keep their values
+* (Schimi1983) Unreadable calendars and failed writes to configured target states are logged now
 - (copilot) Adapter requires node.js >= 22.19.0 now
 * (GermanBluefox) Fixed 'get state error: Connection is closed' warning on scheduled runs (#630)
 * (Schimi1983) Events later on the last preview day are recognized now, "later" also works with 0 preview days (#754)
 * (Schimi1983) Calendar links starting with webcal:// (e.g. Apple iCloud) are supported now (#604)
+* (GermanBluefox) Updated node-ical from 0.27.3 to 0.27.7 and @iobroker/adapter-core to 3.5.0
 <!--
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
