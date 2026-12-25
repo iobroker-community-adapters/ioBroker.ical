@@ -45,6 +45,7 @@ function getRedirectUrl(url: string, location: string): string {
  * @param url URL to request
  * @param headers request headers
  * @param log logger of the adapter
+ * @param signal cancels the request if the adapter stops
  * @param redirectsLeft how many redirects are still allowed
  * @returns response body as UTF-8 text
  */
@@ -52,6 +53,7 @@ export async function requestUrlInsecure(
     url: string,
     headers: Record<string, string>,
     log: ioBroker.Logger,
+    signal: AbortSignal,
     redirectsLeft = MAX_REDIRECTS,
 ): Promise<string> {
     if (redirectsLeft <= 0) {
@@ -63,7 +65,7 @@ export async function requestUrlInsecure(
             const requester = /^https:/i.test(url) ? https : http;
             const request = requester.request(
                 url,
-                { method: 'GET', headers, rejectUnauthorized: false, timeout: REQUEST_TIMEOUT_MS },
+                { method: 'GET', headers, rejectUnauthorized: false, timeout: REQUEST_TIMEOUT_MS, signal },
                 response => {
                     const chunks: Buffer[] = [];
                     response.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -90,7 +92,7 @@ export async function requestUrlInsecure(
 
     if (status >= 300 && status < 400 && location) {
         log.debug(`Follow redirect for "${url}" to "${location}"`);
-        return requestUrlInsecure(getRedirectUrl(url, location), headers, log, redirectsLeft - 1);
+        return requestUrlInsecure(getRedirectUrl(url, location), headers, log, signal, redirectsLeft - 1);
     }
     if (status < 200 || status >= 300) {
         throw new HttpError(`HTTP ${status} when fetching calendar from ${url}`, status);

@@ -3,6 +3,23 @@ import type { VEvent } from 'node-ical';
 /** The parts of the adapter that the helper functions need */
 export type AdapterContext = Pick<ioBroker.Adapter, 'config' | 'log'>;
 
+/** Event with a known end */
+export type CalendarEvent = VEvent & { end: Date };
+
+/** Single event or one date of a recurring event. It is evaluated many times, so it must not be changed. */
+export interface Occurrence {
+    /** Name of the calendar */
+    calendarName: string;
+    /** Calendar event with the start and end of this occurrence */
+    event: CalendarEvent;
+    /** Title of the event */
+    summary: string;
+    /** True for a full day event */
+    fullDay: boolean;
+    /** " rrule " for a recurring event, otherwise " " */
+    rule: string;
+}
+
 /** Entry of data.table. Scripts and other adapters (e.g. iobroker.occ) read these fields, do not rename them. */
 export interface TableEntry {
     /** Formatted date and time */
@@ -51,7 +68,7 @@ export interface TargetState {
 export interface UserEvent {
     /** Configured name, it is searched in the titles of the calendar events */
     name: string;
-    /** True if a calendar event was found in this run */
+    /** True if a calendar event was found in this calculation */
     processed: boolean;
     /** Last value of the state */
     state: ioBroker.StateValue;

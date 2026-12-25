@@ -16,6 +16,8 @@
     "Options": "Choix",
     "Padding date with '0'": "Rembourrage avec '0'",
     "Past days": "Jours passés",
+    "Poll interval": "Intervalle d'interrogation",
+    "Poll interval help": "Fréquence de téléchargement des calendriers. Les événements basculent exactement à leur début et à leur fin, indépendamment de cette valeur.",
     "Preview days": "Jours d'aperçu",
     "Replace dates with words": "Remplacer les dates par des mots",
     "Set Ack": "Confirmer",

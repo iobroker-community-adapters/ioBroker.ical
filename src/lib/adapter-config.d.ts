@@ -34,6 +34,8 @@ export interface UserEventConfig {
 declare global {
     namespace ioBroker {
         interface AdapterConfig {
+            /** Minutes between two downloads of the calendars */
+            pollInterval: number;
             daysPreview: number | string;
             daysPast: number | string;
             colorize: boolean;

@@ -33,6 +33,12 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Schimi1983) The adapter runs permanently now (mode `daemon` instead of `schedule`): event states and `data.*` change exactly when an event starts or ends and at midnight
+* (Schimi1983) The calendars are downloaded in a configurable interval instead of at fixed times. The schedule of existing instances is converted automatically during the first start
+* (Schimi1983) Added `control.refresh` to read the calendars immediately and `info.connection`
+* (Schimi1983) States are only written if their value has changed
+
 ### 1.23.0 (2026-12-26)
 * (GermanBluefox) The adapter was converted to TypeScript. It must be built before it runs, so it can only be installed from npm and no longer directly from GitHub
 * (GermanBluefox) Events that last several days show the number of days (e.g. "+2") on the last days of a month too

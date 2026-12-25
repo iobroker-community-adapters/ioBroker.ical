@@ -16,6 +16,8 @@
     "Options": "Optionen",
     "Padding date with '0'": "Datumsangaben mit führender '0'",
     "Past days": "Vergangene Tage",
+    "Poll interval": "Abrufintervall",
+    "Poll interval help": "So oft werden die Kalender heruntergeladen. Ereignisse schalten unabhängig davon genau zu Beginn und Ende des Termins.",
     "Preview days": "Tagesvorschau",
     "Replace dates with words": "Ersetze Datum mit Worten",
     "Set Ack": "Bestätigen",

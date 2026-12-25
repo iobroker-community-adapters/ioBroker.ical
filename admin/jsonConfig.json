@@ -9,6 +9,20 @@
             "type": "panel",
             "label": "Options",
             "items": {
+                "pollInterval": {
+                    "type": "number",
+                    "min": 5,
+                    "max": 1440,
+                    "step": 1,
+                    "unit": "min",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Poll interval",
+                    "help": "Poll interval help"
+                },
                 "daysPreview": {
                     "newLine": true,
                     "type": "number",

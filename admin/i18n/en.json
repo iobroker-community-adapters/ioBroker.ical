@@ -16,6 +16,8 @@
     "Options": "Options",
     "Padding date with '0'": "Padding date with '0'",
     "Past days": "Past days",
+    "Poll interval": "Poll interval",
+    "Poll interval help": "How often the calendars are downloaded. Events are switched exactly at their start and end, regardless of this value.",
     "Preview days": "Preview days",
     "Replace dates with words": "Replace dates with words",
     "Set Ack": "Set Ack",
