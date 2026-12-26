@@ -36,7 +36,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.25.1 (2026-12-26)
 * (Schimi1983) The secret address of a calendar is no longer written to the log, only its name and the server (#991)
 
 ### 1.25.0 (2026-12-26)
@@ -55,13 +55,6 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 * (Schimi1983) The calendars are downloaded in a configurable interval instead of at fixed times. The schedule of existing instances is converted automatically during the first start
 * (Schimi1983) Added `control.refresh` to read the calendars immediately and `info.connection`
 * (Schimi1983) States are only written if their value has changed
-
-### 1.23.0 (2026-12-26)
-* (GermanBluefox) The adapter was converted to TypeScript. It must be built before it runs, so it can only be installed from npm and no longer directly from GitHub
-* (GermanBluefox) Events that last several days show the number of days (e.g. "+2") on the last days of a month too
-* (GermanBluefox) Locations from Outlook are shown in data.text as text and no longer as "[object Object]"
-* (GermanBluefox) A changed date of a recurring event is no longer mixed up with another changed date of the same series
-* (GermanBluefox) User events with "ical" in the name (e.g. "Medical check") are no longer created again with every start
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
