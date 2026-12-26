@@ -1,6 +1,8 @@
 import * as http from 'node:http';
 import * as https from 'node:https';
 
+import { maskUrl } from './calendarUtils';
+
 /** Timeout of one request */
 export const REQUEST_TIMEOUT_MS = 30000;
 const MAX_REDIRECTS = 10;
@@ -29,10 +31,10 @@ export class HttpError extends Error {
 function getRedirectUrl(url: string, location: string): string {
     const redirectUrl = new URL(location, url);
     if (!['http:', 'https:'].includes(redirectUrl.protocol)) {
-        throw new Error(`Invalid redirect protocol "${redirectUrl.protocol}" for calendar "${url}"`);
+        throw new Error(`Invalid redirect protocol "${redirectUrl.protocol}" for calendar "${maskUrl(url)}"`);
     }
     if (new URL(url).protocol === 'https:' && redirectUrl.protocol === 'http:') {
-        throw new Error(`Refuse HTTPS to HTTP redirect while fetching calendar from ${url}`);
+        throw new Error(`Refuse HTTPS to HTTP redirect while fetching calendar from ${maskUrl(url)}`);
     }
     return redirectUrl.toString();
 }
@@ -57,7 +59,7 @@ export async function requestUrlInsecure(
     redirectsLeft = MAX_REDIRECTS,
 ): Promise<string> {
     if (redirectsLeft <= 0) {
-        throw new Error(`Too many redirects while fetching calendar from ${url}`);
+        throw new Error(`Too many redirects while fetching calendar from ${maskUrl(url)}`);
     }
 
     const { status, location, body } = await new Promise<{ status: number; location?: string; body: string }>(
@@ -83,7 +85,9 @@ export async function requestUrlInsecure(
             request.on('error', reject);
             request.on('timeout', () =>
                 request.destroy(
-                    new Error(`Request timeout after ${REQUEST_TIMEOUT_MS}ms when fetching calendar from ${url}`),
+                    new Error(
+                        `Request timeout after ${REQUEST_TIMEOUT_MS}ms when fetching calendar from ${maskUrl(url)}`,
+                    ),
                 ),
             );
             request.end();
@@ -91,11 +95,12 @@ export async function requestUrlInsecure(
     );
 
     if (status >= 300 && status < 400 && location) {
-        log.debug(`Follow redirect for "${url}" to "${location}"`);
-        return requestUrlInsecure(getRedirectUrl(url, location), headers, log, signal, redirectsLeft - 1);
+        const redirectUrl = getRedirectUrl(url, location);
+        log.debug(`Follow redirect for "${maskUrl(url)}" to "${maskUrl(redirectUrl)}"`);
+        return requestUrlInsecure(redirectUrl, headers, log, signal, redirectsLeft - 1);
     }
     if (status < 200 || status >= 300) {
-        throw new HttpError(`HTTP ${status} when fetching calendar from ${url}`, status);
+        throw new HttpError(`HTTP ${status} when fetching calendar from ${maskUrl(url)}`, status);
     }
     return body;
 }

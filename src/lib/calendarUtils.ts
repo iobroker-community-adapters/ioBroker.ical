@@ -1,3 +1,4 @@
+import type { CalendarConfig } from './adapter-config';
 import { startOfDay } from './dateUtils';
 
 /**
@@ -41,6 +42,36 @@ export function normalizeCalendarUrl(urlOrFile: string): string {
  */
 export function isRemoteUrl(urlOrFile: string): boolean {
     return /^https?:\/\//i.test(urlOrFile || '');
+}
+
+/**
+ * Hide everything but the server of a calendar URL.
+ *
+ * Many calendars are shared with a secret link: Everyone who knows it can read the events.
+ * So the whole URL must not be part of the log.
+ *
+ * @param urlOrFile configured URL or file name
+ * @returns URL without credentials, path and query or the unchanged file name
+ */
+export function maskUrl(urlOrFile: string): string {
+    if (!/^[a-z][a-z\d+.-]*:\/\//i.test(urlOrFile.trim())) {
+        return urlOrFile;
+    }
+    try {
+        const { protocol, host } = new URL(urlOrFile);
+        return `${protocol}//${host}/***`;
+    } catch {
+        return '*** (invalid URL)';
+    }
+}
+
+/**
+ * Get the text that identifies a calendar in the log.
+ *
+ * @param calendar configured calendar
+ */
+export function getCalendarLabel(calendar: Pick<CalendarConfig, 'name' | 'url'>): string {
+    return `"${calendar.name}" (${maskUrl(calendar.url)})`;
 }
 
 /**

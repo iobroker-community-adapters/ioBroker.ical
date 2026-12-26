@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
-import { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl, includeSeriesStart } from './calendarUtils';
+import {
+    getCalendarLabel,
+    getPreviewEnd,
+    includeSeriesStart,
+    isRemoteUrl,
+    maskUrl,
+    normalizeCalendarUrl,
+} from './calendarUtils';
 
 describe('calendarUtils', () => {
     describe('getPreviewEnd', () => {
@@ -53,6 +60,29 @@ describe('calendarUtils', () => {
             assert.ok(isRemoteUrl('HTTPS://example.com/a.ics'));
             assert.ok(!isRemoteUrl('/opt/iobroker/cal.ics'));
             assert.ok(!isRemoteUrl('holidays.ics'));
+        });
+    });
+
+    describe('maskUrl / getCalendarLabel', () => {
+        it('only shows the server of a URL', () => {
+            const masked = 'https://example.com:8443/***';
+            assert.equal(maskUrl('https://example.com:8443/ical/private-abc/basic.ics?token=def#x'), masked);
+            assert.equal(maskUrl(' https://user:pass@example.com:8443/a b.ics'), masked);
+            assert.equal(maskUrl('webcal://example.com/abc'), 'webcal://example.com/***');
+            assert.equal(maskUrl('https://exa mple.com/private-abc'), '*** (invalid URL)');
+        });
+
+        it('keeps file names', () => {
+            for (const file of ['', 'holidays.ics', '/opt/iobroker/cal.ics', 'C:\\iobroker\\cal.ics']) {
+                assert.equal(maskUrl(file), file);
+            }
+        });
+
+        it('contains the name of the calendar', () => {
+            assert.equal(
+                getCalendarLabel({ name: 'Family', url: 'https://example.com/abc' }),
+                '"Family" (https://example.com/***)',
+            );
         });
     });
 
