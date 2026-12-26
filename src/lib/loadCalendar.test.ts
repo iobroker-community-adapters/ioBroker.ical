@@ -15,12 +15,13 @@ describe('loadCalendar', () => {
     let lastHeaders: Record<string, unknown>;
     let requested: () => void;
     const warnings: string[] = [];
-    const ignore = (): void => {};
+    const logs: string[] = [];
+    const log = (text: string): unknown => logs.push(text);
 
     const adapter = {
         namespace: 'ical.0',
         config: { customUserAgentEnabled: true, customUserAgent: 'ical-test' },
-        log: { debug: ignore, info: ignore, warn: (text: string) => warnings.push(text), error: ignore },
+        log: { debug: log, info: log, warn: (text: string) => log(text) && warnings.push(text), error: log },
         setTimeout,
         clearTimeout,
         fileExistsAsync: (_namespace: string, name: string) => Promise.resolve(name === 'own.ics'),
@@ -32,7 +33,11 @@ describe('loadCalendar', () => {
         options: Partial<CalendarConfig> = {},
         signal = new AbortController().signal,
     ): Promise<LoadedCalendar> =>
-        loadCalendar(adapter, { url, user: '', pass: '', sslignore: false, ...options } as CalendarConfig, signal);
+        loadCalendar(
+            adapter,
+            { name: 'Test', url, user: '', pass: '', sslignore: false, ...options } as CalendarConfig,
+            signal,
+        );
     const load = async (url: string, options?: Partial<CalendarConfig>): Promise<string> =>
         (await loadWithInfo(url, options)).content;
 
@@ -64,6 +69,7 @@ describe('loadCalendar', () => {
     beforeEach(() => {
         online = true;
         warnings.length = 0;
+        logs.length = 0;
     });
 
     after(done => {
@@ -85,7 +91,7 @@ describe('loadCalendar', () => {
                 assert.deepEqual(await loadWithInfo(url, { sslignore }), { content: ICS, isCached: false });
                 online = false;
                 assert.deepEqual(await loadWithInfo(url, { sslignore }), { content: ICS, isCached: true });
-                assert.deepEqual(warnings, [`Error reading from URL "${url}": 404`]);
+                assert.deepEqual(warnings, [`Error reading from URL of calendar "Test" (${baseUrl}/***): 404`]);
             });
 
             it('cancels the download without a warning if the adapter stops', async () => {
@@ -103,6 +109,30 @@ describe('loadCalendar', () => {
                     await assert.rejects(load(`${baseUrl}/${path}?${randomUUID()}`, { sslignore }), /Cannot read URL/);
                 }
                 assert.equal(warnings.length, 3);
+            });
+
+            it('never writes the secret part of the URL to the log', async () => {
+                const secret = randomUUID();
+                await load(`${baseUrl}/redirect?${secret}`, { sslignore });
+                await load(`${baseUrl}/cal.ics?${secret}`, { sslignore });
+                online = false;
+                await load(`${baseUrl}/cal.ics?${secret}`, { sslignore });
+                for (const url of [
+                    `${baseUrl}/${secret}`,
+                    `${baseUrl}/loop?${secret}`,
+                    `${baseUrl}/ftp?${secret}`,
+                    `http://user:${secret}@127.0.0.1:1/a b/${secret}`,
+                    `http://127.0.0.1:x/${secret}`,
+                    `feed://127.0.0.1/${secret}`,
+                    `example.com/${secret}/basic.ics`,
+                ]) {
+                    await assert.rejects(load(url, { sslignore }), err => !!log(String(err)));
+                }
+                assert.ok(logs.length >= 14);
+                assert.deepEqual(
+                    logs.filter(text => text.includes(secret)),
+                    [],
+                );
             });
         });
     }

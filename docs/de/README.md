@@ -18,7 +18,7 @@ Der Adapter liest nur. Er kann keine Termine anlegen oder ändern.
 
 Der Adapter braucht einen Link, der eine Kalenderdatei im Format „iCal“ (`.ics`) liefert. Der Link zur normalen Kalenderansicht im Browser funktioniert nicht.
 
-> **Diese Adressen sind geheim:** Wer den Link kennt, kann deine Termine lesen. Der Link kann auch im Log von ioBroker stehen. Mache ihn unkenntlich, bevor du ein Log weitergibst.
+> **Diese Adressen sind geheim:** Wer den Link kennt, kann deine Termine lesen. Im Log von ioBroker steht nur der Server, zum Beispiel `https://calendar.google.com/***`. Bis Version 1.25.0 stand dort der ganze Link. Mache ihn unkenntlich, bevor du ein altes Log weitergibst.
 
 ### Google Kalender
 1. [Google Kalender](https://calendar.google.com) am Computer öffnen und über das Zahnrad die **Einstellungen** aufrufen.

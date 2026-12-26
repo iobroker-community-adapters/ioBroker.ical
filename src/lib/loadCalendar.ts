@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { CalendarConfig } from './adapter-config';
-import { isRemoteUrl, normalizeCalendarUrl } from './calendarUtils';
+import { getCalendarLabel, isRemoteUrl, maskUrl, normalizeCalendarUrl } from './calendarUtils';
 import { isCalendarData } from './isCalendarData';
 import { HttpError, REQUEST_TIMEOUT_MS, requestUrlInsecure } from './requestUrl';
 
@@ -49,7 +49,7 @@ async function readCalendarFile(adapter: ioBroker.Adapter, fileName: string): Pr
         }
     }
     if (!fs.existsSync(fileName)) {
-        throw new Error(`File does not exist: "${fileName}"`);
+        throw new Error(`File does not exist: "${maskUrl(fileName)}"`);
     }
     try {
         return fs.readFileSync(fileName, 'utf-8');
@@ -103,7 +103,7 @@ async function fetchUrl(
     const timeout = adapter.setTimeout(
         () =>
             abortController.abort(
-                new Error(`Request timeout after ${REQUEST_TIMEOUT_MS}ms when fetching calendar from ${url}`),
+                new Error(`Request timeout after ${REQUEST_TIMEOUT_MS}ms when fetching calendar from ${maskUrl(url)}`),
             ),
         REQUEST_TIMEOUT_MS,
     );
@@ -111,7 +111,7 @@ async function fetchUrl(
         const response = await fetch(url, { method: 'GET', headers, signal: abortController.signal });
         if (!response.ok) {
             throw new HttpError(
-                `HTTP ${response.status} (${response.statusText}) when fetching calendar from ${url}`,
+                `HTTP ${response.status} (${response.statusText}) when fetching calendar from ${maskUrl(url)}`,
                 response.status,
             );
         }
@@ -161,6 +161,7 @@ export async function loadCalendar(
     }
 
     const { user, pass, sslignore } = calendar;
+    const label = getCalendarLabel(calendar);
     const hash = createHash('md5')
         .update(user + pass + url)
         .digest('hex');
@@ -181,17 +182,19 @@ export async function loadCalendar(
         if (signal.aborted) {
             throw error;
         }
-        adapter.log.warn(`Error reading from URL "${url}": ${getErrorReason(error)}`);
-        return { content: readCache(adapter, url, cachedFilename), isCached: true };
+        // some errors of fetch contain the requested URL, e.g. if it includes credentials
+        const reason = getErrorReason(error).replaceAll(url, maskUrl(url));
+        adapter.log.warn(`Error reading from URL of calendar ${label}: ${reason}`);
+        return { content: readCache(adapter, label, cachedFilename), isCached: true };
     }
 
     if (!data) {
-        throw new Error(`Error reading from URL "${url}": Received no data`);
+        throw new Error('Received no data');
     }
 
     try {
         fs.writeFileSync(cachedFilename, data, 'utf-8');
-        adapter.log.debug(`Successfully cached content for calendar "${url}" as ${cachedFilename}`);
+        adapter.log.debug(`Successfully cached content for calendar ${label} as ${cachedFilename}`);
     } catch (err) {
         adapter.log.error(`Cannot write cached file: ${String(err)}`);
     }
@@ -202,10 +205,10 @@ export async function loadCalendar(
  * Read the content of the last successful download.
  *
  * @param adapter adapter instance
- * @param url URL of the calendar, only for the log
+ * @param label name of the calendar for the log
  * @param cachedFilename path of the cached file
  */
-function readCache(adapter: ioBroker.Adapter, url: string, cachedFilename: string): string {
+function readCache(adapter: ioBroker.Adapter, label: string, cachedFilename: string): string {
     let content = '';
     let date: Date | undefined;
     try {
@@ -214,12 +217,12 @@ function readCache(adapter: ioBroker.Adapter, url: string, cachedFilename: strin
             date = fs.statSync(cachedFilename).mtime;
         }
     } catch (err) {
-        adapter.log.info(`Cannot read cached calendar file for "${url}": ${String(err)}`);
+        adapter.log.info(`Cannot read cached file of calendar ${label}: ${String(err)}`);
     }
 
     if (!content) {
-        throw new Error(`Cannot read URL: "${url}"`);
+        throw new Error('Cannot read URL and there is no cached file');
     }
-    adapter.log.info(`Use cached File content for "${url}" from ${String(date)}`);
+    adapter.log.info(`Use cached file of calendar ${label} from ${String(date)}`);
     return content;
 }
