@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const http = require('node:http');
 const path = require('node:path');
 const { tests, IntegrationTestHarness } = require('@iobroker/testing');
 
@@ -530,6 +531,59 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.states.setStateAsync(refresh, { val: true, ack: false });
                 await waitForState(harness, connection, false, 10000);
                 assert.equal((await harness.states.getStateAsync(countTomorrow)).val, 1);
+            });
+        });
+
+        suite('Test Refresh', getHarness => {
+            let server;
+            let requests = 0;
+            let heldResponse;
+
+            after(() => {
+                server.closeAllConnections();
+                server.close();
+            });
+
+            it('Reads the calendars again if control.refresh is set while they are read', async function () {
+                this.timeout(60000);
+                const calendar = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n';
+                server = http.createServer((_req, res) => {
+                    requests++;
+                    if (requests === 2) {
+                        heldResponse = res;
+                    } else {
+                        res.end(calendar);
+                    }
+                });
+                await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+
+                const harness = getHarness();
+                const refresh = `${harness.adapterName}.0.control.refresh`;
+                const waitFor = async (condition, text) => {
+                    const end = Date.now() + 10000;
+                    while (!(await condition())) {
+                        assert.ok(Date.now() < end, text);
+                        await new Promise(resolve => setTimeout(resolve, 20));
+                    }
+                };
+                await harness.changeAdapterConfig(harness.adapterName, {
+                    native: {
+                        calendars: [{ name: 'slow', url: `http://127.0.0.1:${server.address().port}/slow.ics` }],
+                        events: [],
+                    },
+                });
+                await startAdapterAndWaitForData(harness);
+                assert.equal(requests, 1);
+
+                await harness.states.setStateAsync(refresh, { val: true, ack: false });
+                await waitFor(() => heldResponse, 'calendar is not read');
+
+                await harness.states.setStateAsync(refresh, { val: true, ack: false });
+                await waitFor(async () => (await harness.states.getStateAsync(refresh)).ack, 'refresh is not confirmed');
+                assert.equal(requests, 2);
+
+                heldResponse.end(calendar);
+                await waitFor(() => requests === 3, 'calendar is not read again');
             });
         });
 

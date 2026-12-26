@@ -34,12 +34,15 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (GermanBluefox) `control.refresh` is no longer ignored if the calendars are being read at this moment
+* (Schimi1983) A single date of a series is also shown if it was moved from a day outside of the displayed period (#987)
+
+### 1.24.0 (2026-12-26)
 * (Schimi1983) The first date of a recurring series is always shown, even if the recurrence rule does not return it
 * (Schimi1983) The adapter runs permanently now (mode `daemon` instead of `schedule`): event states and `data.*` change exactly when an event starts or ends and at midnight
 * (Schimi1983) The calendars are downloaded in a configurable interval instead of at fixed times. The schedule of existing instances is converted automatically during the first start
 * (Schimi1983) Added `control.refresh` to read the calendars immediately and `info.connection`
 * (Schimi1983) States are only written if their value has changed
-* (Schimi1983) A single date of a series is also shown if it was moved from a day outside of the displayed period (#987)
 
 ### 1.23.0 (2026-12-26)
 * (GermanBluefox) The adapter was converted to TypeScript. It must be built before it runs, so it can only be installed from npm and no longer directly from GitHub
@@ -71,10 +74,6 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 * (jens-maus) Convert translations to short i18n format
 * (jens-maus) Bump iobroker/testing to 6.3.0
 * (jens-maus) Update node-ical from 0.27.2 to 0.27.3
-
-### 1.21.1 (2026-09-13)
-* (jens-maus) Update node-ical from 0.27.1 to 0.27.2
-* (typhosj) Events with a time are kept for the configured past days as well (daysPast)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
