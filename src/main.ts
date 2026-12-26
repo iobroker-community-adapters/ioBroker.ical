@@ -4,7 +4,7 @@ import type { CalendarResponse, VEvent } from 'node-ical';
 
 import type { CalendarConfig, UserEventConfig } from './lib/adapter-config';
 import { buildFilter } from './lib/buildFilter';
-import { getPreviewEnd, includeSeriesStart } from './lib/calendarUtils';
+import { getCalendarLabel, getPreviewEnd, includeSeriesStart } from './lib/calendarUtils';
 import { cloneEvent } from './lib/cloneEvent';
 import { addOffset, isMidnight, startOfDay, treatAsUTC } from './lib/dateUtils';
 import { formatDate } from './lib/formatDate';
@@ -322,8 +322,8 @@ class Ical extends utils.Adapter {
      * @returns false if the calendar could not be read
      */
     private async readCalendar(calendar: CalendarConfig, index: number): Promise<boolean> {
-        const { name, url } = calendar;
-        this.log.debug(`reading calendar from URL: ${url}, color: ${calendar.color}`);
+        const label = getCalendarLabel(calendar);
+        this.log.debug(`reading calendar ${label}, color: ${calendar.color}`);
 
         let filter: RegExp | null = null;
         try {
@@ -338,7 +338,7 @@ class Ical extends utils.Adapter {
             ({ content, isCached } = await loadCalendar(this, calendar, this.stopController.signal));
         } catch (err) {
             if (!this.unloading) {
-                this.log.warn(`Error reading "${url}": ${err instanceof Error ? err.message : String(err)}`);
+                this.log.warn(`Error reading calendar ${label}: ${err instanceof Error ? err.message : String(err)}`);
             }
             return false;
         }
@@ -347,34 +347,31 @@ class Ical extends utils.Adapter {
         }
         if (!content) {
             // an empty file is a calendar without events, so the states of the events are reset
-            this.log.warn(`Error reading "${url}": file is empty`);
+            this.log.warn(`Error reading calendar ${label}: file is empty`);
             this.occurrences[index] = [];
             return true;
         }
         if (!isCalendarData(content)) {
-            this.log.warn(`"${url}" is not a calendar file (BEGIN:VCALENDAR missing)`);
+            this.log.warn(`Error reading calendar ${label}: not a calendar file (BEGIN:VCALENDAR missing)`);
             return false;
         }
-        this.log.debug(`File read successfully ${url}`);
+        this.log.debug(`Calendar ${label} read successfully`);
 
         let data: CalendarResponse | undefined;
         try {
             data = await parseCalendar(content);
         } catch (err) {
             // a broken file must count as error, so the event states are not reset
-            this.log.warn(`Cannot parse "${url}": ${String(err)}`);
+            this.log.warn(`Cannot parse calendar ${label}: ${String(err)}`);
             return false;
         }
         if (this.unloading) {
             return true;
         }
 
-        this.log.debug(`processing URL: ${name} ${url}`);
-        this.log.debug(JSON.stringify(data));
-
         const now = new Date();
         const context: ProcessingContext = {
-            calendarName: name,
+            calendarName: calendar.name,
             filter,
             now,
             previewStart: this.getPreviewStart(now),

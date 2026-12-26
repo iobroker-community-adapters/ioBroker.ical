@@ -36,6 +36,9 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Schimi1983) The secret address of a calendar is no longer written to the log, only its name and the server (#991)
+
 ### 1.25.0 (2026-12-26)
 * (Schimi1983) Events without duration (start = end) switch the event states for one minute (#639)
 

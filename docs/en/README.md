@@ -18,7 +18,7 @@ The adapter only reads. It cannot create or change events.
 
 The adapter needs a link to a calendar file in the "iCal" format (`.ics`). The link to the normal calendar view in the browser does not work.
 
-> **These addresses are secret:** Everyone who knows the link can read your events. The link can also be part of the ioBroker log. Remove it before you share a log.
+> **These addresses are secret:** Everyone who knows the link can read your events. The ioBroker log only contains the server, for example `https://calendar.google.com/***`. Up to version 1.25.0 it contained the whole link. Remove it before you share an old log.
 
 ### Google Calendar
 1. Open [Google Calendar](https://calendar.google.com) on a computer and open the **Settings** with the gear icon.
