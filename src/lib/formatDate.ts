@@ -62,21 +62,10 @@ function formatTimeRange(adapter: AdapterContext, start: Date, end: Date, alread
     time += alreadyStarted ? ' ' : '-';
     time += `${pad(end.getHours(), config.dataPaddingWithZeros)}:${pad(end.getMinutes())}`;
 
-    const startDayEnd = new Date();
-    startDayEnd.setFullYear(start.getFullYear());
-    startDayEnd.setMonth(start.getMonth());
-    startDayEnd.setDate(start.getDate() + 1);
-    startDayEnd.setHours(0, 0, 0, 0);
-
     // end is next day
-    if (end > startDayEnd) {
-        const firstDay = new Date();
-        if (!alreadyStarted) {
-            firstDay.setDate(start.getDate());
-            firstDay.setMonth(start.getMonth());
-            firstDay.setFullYear(start.getFullYear());
-        }
-        firstDay.setHours(0, 0, 1, 0);
+    if (end > startOfDay(start, 1)) {
+        const firstDay = startOfDay(alreadyStarted ? new Date() : start);
+        firstDay.setSeconds(1);
         const timeDiff = treatAsUTC(end) - treatAsUTC(firstDay);
         log.debug(
             `    time difference: ${timeDiff} (${start.toString()}-${end.toString()} / ${firstDay.toString()}) --> ${timeDiff / MS_PER_DAY}`,

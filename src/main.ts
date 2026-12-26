@@ -9,12 +9,14 @@ import { cloneEvent } from './lib/cloneEvent';
 import { addOffset, isMidnight, startOfDay, treatAsUTC } from './lib/dateUtils';
 import { formatDate } from './lib/formatDate';
 import { formatHtmlList, formatTextList } from './lib/formatLists';
+import { getText } from './lib/getText';
 import { insertSorted } from './lib/insertSorted';
 import { isCalendarData } from './lib/isCalendarData';
 import { loadCalendar } from './lib/loadCalendar';
+import { findChangedOccurrence } from './lib/occurrences';
 import { stringifyTable } from './lib/serializeTable';
 import type { TableEntry, UserEvent } from './lib/types';
-import { getEventStateId } from './lib/userEvents';
+import { getEventStateId, removeNamespace } from './lib/userEvents';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 /** Delay before the adapter stops, so that the last states are written */
@@ -124,7 +126,7 @@ class Ical extends utils.Adapter {
             return;
         }
 
-        const existing = new Map(states.map(state => [this.removeNamespace(state._id), state]));
+        const existing = new Map(states.map(state => [removeNamespace(state._id, this.namespace), state]));
         const configured = this.config.events.flatMap(config =>
             getUserEventsOfDays(config, days).map(event => ({ config, id: getEventStateId(event) })),
         );
@@ -171,10 +173,6 @@ class Ical extends utils.Adapter {
             .flatMap(config => getUserEventsOfDays(config, days))
             .sort((a, b) => a.day - b.day);
         await Promise.all(this.userEvents.map(event => this.initUserEvent(event)));
-    }
-
-    private removeNamespace(id: string): string {
-        return id.replace(new RegExp(`${this.namespace}*.`, 'g'), '');
     }
 
     /**
@@ -434,18 +432,15 @@ class Ical extends utils.Adapter {
             return null;
         }
 
+        const changed = findChangedOccurrence(event, start);
+        if (changed) {
+            this.log.debug(`   different recurring found replaced with Event:${changed.start.toString()}`);
+            return withEnd(cloneEvent(changed));
+        }
+
         // Copy the event before changing occurrence-specific top-level properties.
         // Keep parser-owned values such as RRule instances intact.
-        let occurrence: CalendarEvent = Object.assign(cloneEvent(event), { start, end });
-
-        // occurrences which were changed (moved, renamed, ...)
-        for (const changed of Object.values(event.recurrences ?? {}) as VEvent[]) {
-            if (changed.recurrenceid?.getTime() === occurrence.start.getTime()) {
-                occurrence = withEnd(cloneEvent(changed));
-                this.log.debug(`   different recurring found replaced with Event:${occurrence.start.toString()}`);
-            }
-        }
-        return occurrence;
+        return Object.assign(cloneEvent(event), { start, end });
     }
 
     /**
@@ -458,8 +453,7 @@ class Ical extends utils.Adapter {
     private async processOccurrence(event: CalendarEvent, context: ProcessingContext, rule: string): Promise<void> {
         const { calendarName, now, previewStart, previewEnd } = context;
 
-        // Outlook sends the summary with parameters
-        const summary = (typeof event.summary === 'object' ? event.summary?.val : event.summary) || '';
+        const summary = getText(event.summary);
         const location = event.location || '';
 
         // If not start point => ignore it
@@ -485,7 +479,7 @@ class Ical extends utils.Adapter {
         }
 
         if (context.filter) {
-            const content = `SUMMARY:${summary}\nDESCRIPTION:${event.description as string}\nLOCATION:${location as string}`;
+            const content = `SUMMARY:${summary}\nDESCRIPTION:${getText(event.description)}\nLOCATION:${getText(location)}`;
             // a filter with the flag "g" remembers the last position
             context.filter.lastIndex = 0;
             if (context.filter.test(content)) {
