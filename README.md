@@ -34,6 +34,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (Schimi1983) Rewrote the documentation, it still described options that no longer exist (#753)
 * (Schimi1983) A single date of a series is also shown if it was moved from a day outside of the displayed period (#987)
 
 ### 1.24.1 (2026-12-26)
