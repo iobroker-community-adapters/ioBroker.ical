@@ -14,6 +14,7 @@ const cloneEvent = require('./lib/cloneEvent');
 const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl } = require('./lib/calendarUtils');
 const { escapeHtml, safeCssColor } = require('./lib/htmlEscape');
 const isCalendarData = require('./lib/isCalendarData');
+const { stringifyTable } = require('./lib/serializeTable');
 
 let adapter;
 let stopped = false;
@@ -1864,9 +1865,10 @@ async function displayDates() {
             }
         }
 
-        adapter.log.debug(`Dates array (data.table): ${JSON.stringify(datesArray)}`);
+        const table = stringifyTable(datesArray);
+        adapter.log.debug(`Dates array (data.table): ${table}`);
 
-        await adapter.setStateAsync('data.table', { val: JSON.stringify(datesArray), ack: true });
+        await adapter.setStateAsync('data.table', { val: table, ack: true });
         await adapter.setStateAsync('data.html', { val: brSeparatedList(datesArray), ack: true });
         await adapter.setStateAsync('data.text', { val: crlfSeparatedList(datesArray), ack: true });
     } else {

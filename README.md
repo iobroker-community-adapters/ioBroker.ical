@@ -33,6 +33,9 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Schimi1983) The start of a recurring series is available again in data.table (`_object.rrule.origOptions.dtstart`), it was missing since the update of node-ical (#869)
+
 ### 1.22.0 (2026-12-19)
 * (Schimi1983) Calendar links starting with webcal:// (e.g. Apple iCloud) are supported now (#604)
 * (Schimi1983) Events later on the last preview day are recognized now, "later" also works with 0 preview days (#754)
