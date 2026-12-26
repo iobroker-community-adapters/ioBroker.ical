@@ -36,6 +36,11 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires js-controller >= 7.2.5 now
+- (copilot) Adapter requires admin >= 8.3.5 now
+
 ### 1.25.1 (2026-12-26)
 * (Schimi1983) The secret address of a calendar is no longer written to the log, only its name and the server (#991)
 
