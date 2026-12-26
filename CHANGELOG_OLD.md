@@ -1,4 +1,8 @@
 # Older changes
+## 1.21.1 (2026-09-13)
+* (jens-maus) Update node-ical from 0.27.1 to 0.27.2
+* (typhosj) Events with a time are kept for the configured past days as well (daysPast)
+
 ## 1.21.0 (2026-07-21)
 * (jens-maus) Update node-ical from 0.26.1 to 0.27.1
 
