@@ -33,6 +33,11 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+- (copilot) Adapter requires js-controller >= 7.2.5 now
+- (copilot) Adapter requires admin >= 8.3.5 now
+
 ### 1.25.0 (2026-12-26)
 * (Schimi1983) Events without duration (start = end) switch the event states for one minute (#639)
 
