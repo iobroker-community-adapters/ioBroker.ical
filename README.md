@@ -33,6 +33,9 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (GermanBluefox) `control.refresh` is no longer ignored if the calendars are being read at this moment
+
 ### 1.24.0 (2026-12-26)
 * (Schimi1983) The first date of a recurring series is always shown, even if the recurrence rule does not return it
 * (Schimi1983) The adapter runs permanently now (mode `daemon` instead of `schedule`): event states and `data.*` change exactly when an event starts or ends and at midnight

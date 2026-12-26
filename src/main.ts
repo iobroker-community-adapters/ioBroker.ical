@@ -45,6 +45,8 @@ class Ical extends utils.Adapter {
     private updateTimer: ioBroker.Timeout | undefined;
     /** True while the calendars are downloaded */
     private reading = false;
+    /** True if the calendars must be read again after the running download */
+    private readAgain = false;
     /** Calculations of the states run one after another */
     private updateQueue: Promise<void> = Promise.resolve();
     /** Expanded events of every calendar (same index as in the configuration), undefined if it was never read */
@@ -268,10 +270,16 @@ class Ical extends utils.Adapter {
 
     /** Download all calendars, calculate the states and plan the next download. */
     private async readCalendars(): Promise<void> {
-        if (this.unloading || this.reading) {
+        if (this.unloading) {
+            return;
+        }
+        if (this.reading) {
+            // the calendar could have been changed after it was downloaded
+            this.readAgain = true;
             return;
         }
         this.reading = true;
+        this.readAgain = false;
         this.clearTimeout(this.pollTimer);
 
         let failed = false;
@@ -297,7 +305,9 @@ class Ical extends utils.Adapter {
         }
 
         this.reading = false;
-        if (!this.unloading) {
+        if (this.readAgain) {
+            void this.readCalendars();
+        } else if (!this.unloading) {
             const delay = getPollDelay(this.config.pollInterval, failed);
             this.log.debug(`Next download of the calendars in ${Math.round(delay / 60000)} minutes`);
             this.pollTimer = this.setTimeout(() => void this.readCalendars(), delay);
