@@ -14,7 +14,7 @@ import { insertSorted } from './lib/insertSorted';
 import { isCalendarData } from './lib/isCalendarData';
 import { loadCalendar } from './lib/loadCalendar';
 import { getUpdateDelay } from './lib/nextUpdate';
-import { findChangedOccurrence } from './lib/occurrences';
+import { findChangedOccurrence, getChangedOccurrencesOutside, isExcludedDate } from './lib/occurrences';
 import { DEFAULT_INTERVAL, getPollDelay, normalizeInterval, scheduleToInterval } from './lib/pollInterval';
 import { stringifyTable } from './lib/serializeTable';
 import type { CalendarEvent, Occurrence, TableEntry, UserEvent } from './lib/types';
@@ -453,25 +453,30 @@ class Ical extends utils.Adapter {
         }
 
         const eventLength = getEventLength(event);
-        return this.getOccurrences(event, eventLength, context).flatMap(start => {
-            const occurrence = this.createOccurrence(event, start, eventLength);
-            return (occurrence && this.prepareOccurrence(occurrence, context, ' rrule ')) ?? [];
-        });
+        // events that started earlier can still be running
+        const today = startOfDay(context.now).getTime();
+        const from = new Date(Math.min(today, today - eventLength, context.previewStart.getTime()));
+
+        const events = this.getOccurrences(event, from, context.previewEnd).map(start =>
+            this.createOccurrence(event, start, eventLength),
+        );
+        // events that were moved into the time window from a date outside of it
+        for (const changed of getChangedOccurrencesOutside(event, from, context.previewEnd)) {
+            events.push(withEnd(cloneEvent(changed)));
+        }
+        return events.flatMap(
+            occurrence => (occurrence && this.prepareOccurrence(occurrence, context, ' rrule ')) ?? [],
+        );
     }
 
     /**
      * Get the start dates of a recurring event in the time window.
      *
      * @param event recurring event
-     * @param eventLength length of the event in ms
-     * @param context time window and settings
+     * @param from start of the time window
+     * @param previewEnd end of the time window
      */
-    private getOccurrences(event: CalendarEvent, eventLength: number, context: ProcessingContext): Date[] {
-        const { now, previewStart, previewEnd } = context;
-        const today = startOfDay(now);
-        // events that started earlier can still be running
-        const from = new Date(Math.min(today.getTime(), today.getTime() - eventLength, previewStart.getTime()));
-
+    private getOccurrences(event: CalendarEvent, from: Date, previewEnd: Date): Date[] {
         let dates: Date[] = [];
         try {
             dates = event.rrule!.between(from, previewEnd, true);
@@ -510,8 +515,7 @@ class Ical extends utils.Adapter {
         }
 
         // dates which are excluded from the series
-        const excluded = Object.values(event.exdate ?? {}).some(date => new Date(date).getTime() === start.getTime());
-        if (excluded) {
+        if (isExcludedDate(event, start)) {
             this.log.debug(`   exclude ${start.toString()}`);
             return null;
         }
