@@ -33,7 +33,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.25.0 (2026-12-26)
 * (Schimi1983) Events without duration (start = end) switch the event states for one minute (#639)
 
 ### 1.24.2 (2026-12-26)
@@ -56,12 +56,6 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 * (GermanBluefox) Locations from Outlook are shown in data.text as text and no longer as "[object Object]"
 * (GermanBluefox) A changed date of a recurring event is no longer mixed up with another changed date of the same series
 * (GermanBluefox) User events with "ical" in the name (e.g. "Medical check") are no longer created again with every start
-
-### 1.22.1 (2026-12-26)
-* (Schimi1983) The start of a recurring series is available again in data.table (`_object.rrule.origOptions.dtstart`), it was missing since the update of node-ical (#869)
-* (Schimi1983) Fixed translations of the remaining time of running events: correct Russian plural forms, Italian/French/Spanish no longer use "left" as a direction, Portuguese texts added
-* (Schimi1983) Fixed Russian texts for "in 3-6 days" (were one day off) and "four weeks left"
-* (Schimi1983) Polish can be selected as language for the HTML output
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

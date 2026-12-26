@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "ical",
-    "version": "1.24.2",
+    "version": "1.25.0",
     "news": {
+      "1.25.0": {
+        "en": "Events without duration (start = end) switch the event states and the configured target state for one minute",
+        "de": "Termine ohne Dauer (Beginn = Ende) schalten die Ereignisse und den eingestellten Zieldatenpunkt für eine Minute",
+        "ru": "События без продолжительности (начало = конец) переключают состояния событий и заданное целевое состояние на одну минуту",
+        "pt": "Os eventos sem duração (início = fim) ativam os estados dos eventos e o estado de destino configurado durante um minuto",
+        "nl": "Afspraken zonder duur (begin = einde) schakelen de gebeurtenisstatussen en de ingestelde doelstatus gedurende één minuut",
+        "fr": "Les événements sans durée (début = fin) activent les états des événements et l'état cible configuré pendant une minute",
+        "it": "Gli eventi senza durata (inizio = fine) attivano gli stati degli eventi e lo stato di destinazione configurato per un minuto",
+        "es": "Los eventos sin duración (inicio = fin) activan los estados de los eventos y el estado de destino configurado durante un minuto",
+        "pl": "Wydarzenia bez czasu trwania (początek = koniec) przełączają stany zdarzeń i skonfigurowany stan docelowy na jedną minutę",
+        "uk": "Події без тривалості (початок = кінець) перемикають стани подій і налаштований цільовий стан на одну хвилину",
+        "zh-cn": "没有持续时间的活动（开始 = 结束）会将事件状态和已配置的目标状态切换一分钟"
+      },
       "1.24.2": {
         "en": "A single date of a series is also shown if it was moved from a day outside of the displayed period\nRewrote the documentation",
         "de": "Ein einzelner Termin einer Serie wird auch dann angezeigt, wenn er von einem Tag außerhalb des angezeigten Zeitraums verschoben wurde\nDokumentation neu geschrieben",
@@ -80,19 +93,6 @@
         "pl": "Linki kalendarza zaczynające się od webcal://(np. Apple iCloud) są teraz obsługiwane (#604)\nZdarzenia późniejsze w ostatnim dniu podglądu są rozpoznawane teraz, „later” działa również z 0 dniami podglądu (#754)\nStrona HTML (np. strona logowania) nie jest już odczytywana jako pusty kalendarz, zamiast tego używany jest kalendarz w pamięci podręcznej, a stany zdarzeń zachowują swoje wartości\nNieodczytywalne kalendarze i nieudane zapisy do skonfigurowanych stanów docelowych są teraz rejestrowane\nTytuły zdarzeń w data.html są teraz unikane, więc teksty kalendarza nie mogą wstrzykiwać HTML ani skryptów do wizualizacji\nHasła kalendarza nie są już czytelne przez inne karty (ProtectedNative)\nNaprawiono ostrzeżenie „get state error: Połączenie jest zamknięte” o zaplanowanych uruchomieniach (#630)\nAdapter wymaga teraz node.js >= 22.19.0\nZaktualizowano node-ical z 0.27.3 do 0.27.7 i @iobroker /adapter-core do wersji 3.5.0",
         "uk": "Посилання календаря, що починаються з webcal://(наприклад, Apple iCloud) зараз підтримуються (#604)\nПодії пізніше останнього дня попереднього перегляду розпізнаються зараз, «пізніше» також працює з 0 днями попереднього перегляду (#754)\nHTML-сторінка (наприклад, сторінка входу) більше не читається як порожній календар, замість цього використовується кешований календар, а стан подій зберігає свої значення\nЗараз реєструються нечитані календарі та невдалий запис до налаштованих цільових станів\nНазви подій у data.html тепер виключені, тому тексти календаря не можуть вводити HTML або скрипти у візуалізацію\nПаролі календаря більше не читаються іншими адаптерами (ProtectedNative)\nВиправлено попередження «отримати стан: з'єднання закрито» під час запланованих запусків (#630)\nАдаптер вимагає node.js >= 22.19.0 зараз\nОновлено нод-ical з 0.27.3 до 0.27.7 і @iobroker /адаптер-ядро до 3.5.0",
         "zh-cn": "现在支持以 webcal://（例如 Apple iCloud）开头的日历链接 (#604)\n现在可以识别最后一个预览日晚些时候的事件，“稍后” 也适用于预览天数为 0 的活动 (#754)\nHTML 页面（例如登录页面）不再被视为空日历，而是使用缓存的日历，事件状态保留其值\n现在会记录不可读的日历和对已配置目标状态的写入失败\ndata.html 中的事件标题现在已被转义，因此日历文本无法在可视化中注入 HTML 或脚本\n其他适配器无法再读取日历密码 (ProtectedNative)\n修复了计划运行时的 “获取状态错误：连接已关闭” 警告 (#630)\n适配器现在需要 node.js >= 22.19.0\n将 node-ical 从 0.27.3 更新到 0.27.7，将 @iobroker /adapter-core 更新到 3.5.0"
-      },
-      "1.21.2": {
-        "en": "Change common.role to value for count data points\nRemove obsolete json-schema dependency\nConvert translations to short i18n format\nBump iobroker/testing to 6.3.0\nUpdate node-ical from 0.27.2 to 0.27.3",
-        "de": "Ändern Sie common.role in Zähldatenpunkte\nVeraltete JSON-Schemaabhängigkeit entfernen\nÜbersetzungen ins Kurzformat i18n umwandeln\nIobroker/Testing auf 6.3.0\nUpdate Node-Ical von 0.27.2 auf 0.27.3",
-        "ru": "Измените common.role на значение для количества точек данных\nУдалить устаревшую зависимость json-схемы\nКонвертируйте переводы в короткий формат i18n\nПеревести биоброкер/тестирование на 6.3.0\nОбновите node-ical с 0.27.2 до 0.27.3",
-        "pt": "Mude common.role para valor de pontos de dados\nRemova a dependência obsoleta do json\nConverta traduções em formato i18n curto\nBump iobroker/testing à 6.3.0\nAtualize node-ical de 0.27.2 a 0.27.3",
-        "nl": "Common.role wijzigen in een waarde voor het aantal datapunten\nVerouderde json-schema-afhankelijkheid verwijderen\nVertalingen converteren naar een kort i18n-formaat\nVerhoog iobroker/testing naar 6.3.0\nNode-ical updaten van 0.27.2 naar 0.27.3",
-        "fr": "Remplacez common.role par la valeur Count Data Points\nSupprimer une dépendance JSON-Schema obsolète\nConvertir les traductions au format i18n\nBump Iobroker/Testing en 6.3.0\nMise à jour de node-ical de 0.27.2 à 0.27.3",
-        "it": "Cambia common.role in valore per il conteggio\nRimuovi la dipendenza obsoleta da JSON\nConverte le traduzioni in breve i18n\nPorta iobroker/test a 6.3.0\nAggiorna node-ical da 0.27.2 a 0.27.3",
-        "es": "Cambie common.role a value for count data points\nEliminar la obsoleta dependencia del esquema JSON\nConvertir traducciones a formato i18n corto\nBump iobroker/testing a 6.3.0\nActualice node-ical de 0.27.2 a 0.27.3",
-        "pl": "Zmień wartość common.role dla liczby punktów danych\nUsuń przestarzałą zależność schematu json-\nKonwertuj tłumaczenia na krótki format i18n\nBump Iobroker/test do 6.3.0\nZaktualizuj node-ical z 0.27.2 do 0.27.3",
-        "uk": "Змініть common.role на значення для точок даних підрахунку\nВидаліть застарілу залежність json-схеми\nПеретворення перекладів у короткий формат i18n\nБамп-іоброкер/тестування до 6.3.0\nОновлення нод-ical з 0.27.2 до 0.27.3",
-        "zh-cn": "将 common.role 更改为计数数据点的值\n移除过时的 json 架构依赖关系\n将翻译转换为简短的 i18n 格式\n将 iobroker/testing 升级到 6.3.0\n将 node-ical 从 0.27.2 更新到 0.27.3"
       }
     },
     "titleLang": {
