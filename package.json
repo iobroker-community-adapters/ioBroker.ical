@@ -1,6 +1,6 @@
 {
   "name": "iobroker.ical",
-  "version": "1.22.1",
+  "version": "1.23.0",
   "description": "Allows read information from google calender and from iCal.",
   "author": "bluefox <dogafox@gmail.com>",
   "contributors": [

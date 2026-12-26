@@ -1,4 +1,7 @@
 # Older changes
+## 1.21.0 (2026-07-21)
+* (jens-maus) Update node-ical from 0.26.1 to 0.27.1
+
 ## 1.20.1 (2026-05-07)
 * (jens-maus) Update node-ical from 0.26.0 to 0.26.1
 * (copilot) Adapter requires node.js >= 22 now
