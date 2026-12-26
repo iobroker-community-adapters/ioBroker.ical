@@ -8,6 +8,14 @@ import { isRemoteUrl, normalizeCalendarUrl } from './calendarUtils';
 import { isCalendarData } from './isCalendarData';
 import { HttpError, REQUEST_TIMEOUT_MS, requestUrlInsecure } from './requestUrl';
 
+/** Content of a calendar */
+export interface LoadedCalendar {
+    /** Content of the calendar file */
+    content: string;
+    /** True if the URL could not be read, so the content of the last successful download is used */
+    isCached: boolean;
+}
+
 function hasControlChars(value: string): boolean {
     for (let i = 0; i < value.length; i++) {
         const charCode = value.charCodeAt(i);
@@ -80,9 +88,18 @@ function getHeaders(adapter: ioBroker.Adapter, user: string, pass: string): Reco
  * @param adapter adapter instance
  * @param url URL to request
  * @param headers request headers
+ * @param signal cancels the download if the adapter stops
  */
-async function fetchUrl(adapter: ioBroker.Adapter, url: string, headers: Record<string, string>): Promise<string> {
+async function fetchUrl(
+    adapter: ioBroker.Adapter,
+    url: string,
+    headers: Record<string, string>,
+    signal: AbortSignal,
+): Promise<string> {
     const abortController = new AbortController();
+    // The signal exists as long as the adapter runs, so the listener is removed after every download
+    const onStop = (): void => abortController.abort(signal.reason);
+    signal.addEventListener('abort', onStop);
     const timeout = adapter.setTimeout(
         () =>
             abortController.abort(
@@ -101,6 +118,7 @@ async function fetchUrl(adapter: ioBroker.Adapter, url: string, headers: Record<
         return await response.text();
     } finally {
         adapter.clearTimeout(timeout);
+        signal.removeEventListener('abort', onStop);
     }
 }
 
@@ -127,14 +145,19 @@ function getErrorReason(error: unknown): string {
  *
  * @param adapter adapter instance
  * @param calendar configured calendar
+ * @param signal cancels the download if the adapter stops
  * @returns content of the calendar
  * @throws {Error} if the calendar cannot be read
  */
-export async function loadCalendar(adapter: ioBroker.Adapter, calendar: CalendarConfig): Promise<string> {
+export async function loadCalendar(
+    adapter: ioBroker.Adapter,
+    calendar: CalendarConfig,
+    signal: AbortSignal,
+): Promise<LoadedCalendar> {
     // webcal:// links (e.g. Apple iCloud) are plain HTTPS downloads
     const url = normalizeCalendarUrl(calendar.url);
     if (!isRemoteUrl(url)) {
-        return readCalendarFile(adapter, url);
+        return { content: await readCalendarFile(adapter, url), isCached: false };
     }
 
     const { user, pass, sslignore } = calendar;
@@ -147,16 +170,19 @@ export async function loadCalendar(adapter: ioBroker.Adapter, calendar: Calendar
     let data: string;
     try {
         data = shouldIgnoreSSL(sslignore)
-            ? await requestUrlInsecure(url, headers, adapter.log)
-            : await fetchUrl(adapter, url, headers);
+            ? await requestUrlInsecure(url, headers, adapter.log, signal)
+            : await fetchUrl(adapter, url, headers, signal);
 
         if (data && !isCalendarData(data)) {
             // e.g. an HTML login page with HTTP 200: do not overwrite the cache, use the cached file instead
             throw new Error('Received content is not a calendar (BEGIN:VCALENDAR missing)');
         }
     } catch (error) {
+        if (signal.aborted) {
+            throw error;
+        }
         adapter.log.warn(`Error reading from URL "${url}": ${getErrorReason(error)}`);
-        return readCache(adapter, url, cachedFilename);
+        return { content: readCache(adapter, url, cachedFilename), isCached: true };
     }
 
     if (!data) {
@@ -169,7 +195,7 @@ export async function loadCalendar(adapter: ioBroker.Adapter, calendar: Calendar
     } catch (err) {
         adapter.log.error(`Cannot write cached file: ${String(err)}`);
     }
-    return data;
+    return { content: data, isCached: false };
 }
 
 /**

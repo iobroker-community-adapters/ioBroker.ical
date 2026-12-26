@@ -9,30 +9,23 @@ Basierend auf iCal Adapter für (CCU.IO) [https://github.com/hobbyquaker/ccu.io/
 Der iCal-Adapter für ioBroker liest Kalenderdateien im ".ics" -Format von der angegebenen URL und schreibt Ereignisse, die sich im vordefinierten Zeitintervall befinden, in die ioBroker-Variable. Alternativ ist es möglich, eine lokale .ics-Datei zu verwenden (verwenden Sie den absoluten Pfad zur Datei anstelle der URL).
 Sie können in VIS mit dem Widget `basic html - String (unescaped)` angezeigt werden.
 
-Es werden 2 Variablen angelegt:
-- `iCalReadTrigger`
-- `iCalEvents`
+Die wichtigsten Datenpunkte sind:
+- `data.table`, `data.html` und `data.text`: die Termine der nächsten Tage als Liste, als HTML und als Text
+- `data.count`, `data.countTomorrow` und `data.countYesterday`: Anzahl der Termine
+- `events.*`: ein Datenpunkt für jedes eingerichtete Ereignis, siehe unten
+- `info.connection`: `true`, wenn alle Kalender gelesen werden konnten
+- `control.refresh`: Taste, um die Kalender sofort neu einzulesen
 
-Die Variable `iCalReadTrigger` dient zum Triggern des Einlesevorgangs. 
-In den Settings können mehrere URLs hinterlegt werden, von welchen der Kalender eingelesen wird. 
-Die Kalender werden dann nacheinander eingelesen und das Ergebnis zusammengefasst. 
-Alternativ kann dem Lesebefehl auch eine URL mitgegeben werden, um z.B. zeitweilig einen anderen Kalender einzulesen.
+### Wann werden die Kalender gelesen?
+Der Adapter läuft dauerhaft. Er lädt die Kalender nach dem Start und danach im eingestellten **Abrufintervall** (5 bis 1440 Minuten, Standard 30). Es gibt keine festen Uhrzeiten, und eine kleine zufällige Verzögerung kommt hinzu. So fragen nicht alle Installationen die Kalender-Server gleichzeitig ab. Kann ein Kalender nicht gelesen werden, nutzt der Adapter die zuletzt bekannten Termine und versucht es spätestens nach etwa 30 Minuten erneut.
 
-Zum Einlesen von den `defaultURLs` muss der String `read` in die Variable `iCalReadTrigger` geschrieben werden.
+Die Ereignisse hängen nicht von diesem Intervall ab: `events.*` und `data.*` ändern sich genau zu Beginn und Ende eines Termins und um Mitternacht. Ein kurzes Intervall ist nur nötig, wenn Änderungen im Kalender schnell bemerkt werden sollen.
 
-Zum Einlesen von einer beliebigen URL muss der String `read https://...` in die Variable `iCalReadTrigger` geschrieben werden.
-
-Das Ergebnis liefert der iCal Adapter in die Variable `iCalEvents`.
-
-Durch schreiben von `check` in `iCalReadTrigger` wird der Check-Vorgang auf Events auf die gelesenen Daten ohne erneutes einlesen der Daten ausgelöst.
-
-Alternativ kann der Adapter auch automatisch in einem definierbaren Intervall die Kalender abfragen (nur mit der `defaultURL`). 
-Dazu in den Settings mit der Variablen runEveryMinutes das Abfrageintervall (in Minuten) einstellen.
+**Update von Version 1.23 oder älter:** Der bisherige Zeitplan der Instanz wird in ein Abrufintervall mit gleich vielen Abrufen pro Tag umgerechnet (mindestens alle 24 Stunden, höchstens alle 5 Minuten). Bitte den Wert in den Einstellungen prüfen. Wer zu einer älteren Version zurückkehrt, muss im Objekt `system.adapter.ical.0` den Modus wieder auf `schedule` stellen.
 
 Bedeutung der Optionen im Konfigfile:
 
 - `preview`: 7 heisst, dass Termine 7 Tage im voraus angezeigt werden
-- `runEveryMinutes`: 30 bedeutet dass der Adapter automatisch alle 30min den Kalender neu einliesst. Bei 0 wird nicht automatisch eingelesen
 - `colorize`: true Termine am heutigen Tag sowie aktuell laufende Termine werden rot gefärbt, Termine am morgigen Tag orange, diese Option überstimmt die Option everyCalOneColor
 - `debug`: false bei true werden erweiterte Ausgaben ins ioBroker Log geschrieben
 - `defColor`: `white` legt die Standardfarbe der Kalendereinträge fest

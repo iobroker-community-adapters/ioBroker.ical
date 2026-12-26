@@ -13,21 +13,20 @@ import { getText } from './lib/getText';
 import { insertSorted } from './lib/insertSorted';
 import { isCalendarData } from './lib/isCalendarData';
 import { loadCalendar } from './lib/loadCalendar';
+import { getUpdateDelay } from './lib/nextUpdate';
 import { findChangedOccurrence } from './lib/occurrences';
+import { DEFAULT_INTERVAL, getPollDelay, normalizeInterval, scheduleToInterval } from './lib/pollInterval';
 import { stringifyTable } from './lib/serializeTable';
-import type { TableEntry, UserEvent } from './lib/types';
+import type { CalendarEvent, Occurrence, TableEntry, UserEvent } from './lib/types';
 import { getEventStateId, removeNamespace } from './lib/userEvents';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-/** Delay before the adapter stops, so that the last states are written */
-const STOP_DELAY_MS = 5000;
+/** Events are expanded for this number of days more than displayed, so they are known until the next download */
+const EXTRA_PREVIEW_DAYS = 2;
 /** Number of calendar entries that are processed without a break for other tasks */
 const ENTRIES_PER_BATCH = 100;
 
-/** Event with a known end */
-type CalendarEvent = VEvent & { end: Date };
-
-/** Time window and settings to process one calendar */
+/** Time window and settings to expand the events of one calendar */
 interface ProcessingContext {
     calendarName: string;
     filter: RegExp | null;
@@ -38,9 +37,18 @@ interface ProcessingContext {
 
 class Ical extends utils.Adapter {
     private unloading = false;
-    private stopTimer: ioBroker.Timeout | undefined;
-    /** State operations which must be finished before the adapter terminates */
-    private readonly pendingOperations = new Set<Promise<unknown>>();
+    /** Cancels running downloads if the adapter stops */
+    private readonly stopController = new AbortController();
+    /** Timer for the next download of the calendars */
+    private pollTimer: ioBroker.Timeout | undefined;
+    /** Timer for the next start or end of an event */
+    private updateTimer: ioBroker.Timeout | undefined;
+    /** True while the calendars are downloaded */
+    private reading = false;
+    /** Calculations of the states run one after another */
+    private updateQueue: Promise<void> = Promise.resolve();
+    /** Expanded events of every calendar (same index as in the configuration), undefined if it was never read */
+    private occurrences: (Occurrence[] | undefined)[] = [];
     private tableEntries: TableEntry[] = [];
     private userEvents: UserEvent[] = [];
 
@@ -49,55 +57,89 @@ class Ical extends utils.Adapter {
             ...options,
             name: 'ical',
         });
-        this.on('ready', this.onReady.bind(this));
+        this.on('ready', () => {
+            this.onReady().catch(err => !this.unloading && this.log.error(`Cannot start: ${String(err)}`));
+        });
+        this.on('stateChange', this.onStateChange.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
     private async onReady(): Promise<void> {
         this.config.language = this.config.language || 'en';
         this.config.daysPast = parseInt(String(this.config.daysPast), 10) || 0;
+        this.config.pollInterval = normalizeInterval(this.config.pollInterval);
 
-        this.trackOperation(this.createHelpFile());
-        // remove deprecated subscribe state (created in previous versions)
-        this.trackOperation(this.delObjectAsync('trigger'));
+        await this.setStateAsync('info.connection', false, true);
 
+        if (await this.migrateSchedule()) {
+            // js-controller restarts the instance now. Continue only if it does not
+            await this.delay(15000);
+        }
+        if (this.unloading) {
+            return;
+        }
+
+        try {
+            await this.createHelpFile();
+            // remove deprecated subscribe state (created in previous versions)
+            await this.delObjectAsync('trigger');
+        } catch (err) {
+            this.log.debug(`Cannot prepare instance: ${String(err)}`);
+        }
+
+        await this.subscribeStatesAsync('control.refresh');
         await this.syncUserEvents();
-        if (!this.unloading) {
-            await this.readAllCalendars();
+        await this.readCalendars();
+    }
+
+    private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
+        if (id === `${this.namespace}.control.refresh` && state?.val && !state.ack) {
+            this.log.debug('Read calendars because of control.refresh');
+            this.setStateAsync(id, true, true).catch(err => this.logStateError('Cannot confirm control.refresh', err));
+            void this.readCalendars();
         }
     }
 
     private onUnload(callback: () => void): void {
         this.unloading = true;
-        this.clearTimeout(this.stopTimer);
-        this.stopTimer = undefined;
-        callback();
+        this.clearTimeout(this.pollTimer);
+        this.clearTimeout(this.updateTimer);
+        this.stopController.abort(new Error('Adapter is stopping'));
+        void this.setStateAsync('info.connection', false, true)
+            .catch(() => {})
+            .finally(callback);
     }
 
     /**
-     * Remember an operation, so that the adapter does not terminate before it is finished.
+     * Switch an instance of version 1.23 or older from `schedule` to `daemon`.
      *
-     * @param operation running operation
+     * js-controller keeps `common.mode` and `common.schedule` of an existing instance during an update,
+     * so the adapter must change the mode itself. The old schedule is converted into the poll interval.
+     *
+     * @returns true if the instance was changed and will be restarted by js-controller
      */
-    private trackOperation(operation: Promise<unknown>): void {
-        this.pendingOperations.add(operation);
-        void operation
-            .catch(err => this.log.debug(`State operation failed: ${String(err)}`))
-            .finally(() => this.pendingOperations.delete(operation));
-    }
-
-    /** Terminate the adapter after all pending state operations are finished. */
-    private scheduleStop(): void {
-        this.clearTimeout(this.stopTimer);
-        this.stopTimer = this.setTimeout(() => void this.stopAfterPendingOperations(), STOP_DELAY_MS);
-    }
-
-    private async stopAfterPendingOperations(): Promise<void> {
-        this.stopTimer = undefined;
-        await Promise.allSettled([...this.pendingOperations]);
-        if (!this.unloading) {
-            await this.stop?.();
+    private async migrateSchedule(): Promise<boolean> {
+        const id = `system.adapter.${this.namespace}`;
+        const obj = await this.getForeignObjectAsync(id);
+        if (obj?.type !== 'instance' || obj.common.mode !== 'schedule') {
+            return false;
         }
+
+        // Do not overwrite an interval, which was already set by the user
+        if (normalizeInterval(obj.native.pollInterval) === DEFAULT_INTERVAL) {
+            this.config.pollInterval = scheduleToInterval(obj.common.schedule);
+        }
+        this.log.info(
+            `The adapter runs permanently now. Schedule "${obj.common.schedule}" was replaced by a poll interval of ${this.config.pollInterval} minutes`,
+        );
+
+        // Two steps, because js-controller cancels the cron job only if the changed object still has the mode "schedule".
+        // Otherwise it would try to start the running instance at every scheduled time until js-controller is restarted.
+        // The second step must follow before js-controller creates the cron job again (after 2.5 seconds).
+        await this.extendForeignObjectAsync(id, { native: { pollInterval: this.config.pollInterval } });
+        await this.delay(1000);
+        await this.extendForeignObjectAsync(id, { common: { mode: 'daemon' } });
+        return true;
     }
 
     private async createHelpFile(): Promise<void> {
@@ -224,37 +266,52 @@ class Ical extends utils.Adapter {
         }
     }
 
-    /** Read all calendars at the same time and show the events. */
-    private async readAllCalendars(): Promise<void> {
-        this.tableEntries = [];
-        for (const event of this.userEvents) {
-            event.processed = false;
-        }
-
-        // only calendars with a URL are read, so only they can fail
-        const calendars = (this.config.calendars || []).filter(calendar => calendar.url);
-        const results = await Promise.all(calendars.map(calendar => this.readCalendar(calendar)));
-        if (this.unloading) {
+    /** Download all calendars, calculate the states and plan the next download. */
+    private async readCalendars(): Promise<void> {
+        if (this.unloading || this.reading) {
             return;
         }
+        this.reading = true;
+        this.clearTimeout(this.pollTimer);
 
-        if (results.length && !results.includes(true)) {
-            this.log.info('All calenders could not be processed, Do not clean up events');
-            this.scheduleStop();
-            return;
+        let failed = false;
+        try {
+            // only calendars with a URL are read, so only they can fail
+            const calendars = (this.config.calendars || []).filter(calendar => calendar.url);
+            this.occurrences.length = calendars.length;
+            const results = await Promise.all(calendars.map((calendar, index) => this.readCalendar(calendar, index)));
+            failed = results.includes(false);
+
+            // without any data keep the states of the last run
+            if (!calendars.length || this.occurrences.some(occurrences => occurrences)) {
+                await this.updateStates();
+            } else if (!this.unloading) {
+                this.log.info('All calendars could not be processed, do not clean up events');
+            }
+            if (!this.unloading) {
+                await this.setStateChangedAsync('info.connection', !failed, true);
+            }
+        } catch (err) {
+            failed = true;
+            this.logStateError('Cannot process calendars', err);
         }
 
-        this.log.debug('displaying dates');
-        this.showDates();
+        this.reading = false;
+        if (!this.unloading) {
+            const delay = getPollDelay(this.config.pollInterval, failed);
+            this.log.debug(`Next download of the calendars in ${Math.round(delay / 60000)} minutes`);
+            this.pollTimer = this.setTimeout(() => void this.readCalendars(), delay);
+        }
     }
 
     /**
-     * Read and process one calendar.
+     * Read one calendar and expand its events. After an error the events of the last download are still used.
      *
      * @param calendar configured calendar
+     * @param index index of the calendar in the list of occurrences
      * @returns false if the calendar could not be read
      */
-    private async readCalendar(calendar: CalendarConfig): Promise<boolean> {
+    private async readCalendar(calendar: CalendarConfig, index: number): Promise<boolean> {
         const { name, url } = calendar;
         this.log.debug(`reading calendar from URL: ${url}, color: ${calendar.color}`);
 
@@ -266,8 +323,9 @@ class Ical extends utils.Adapter {
         }
 
         let content: string;
+        let isCached: boolean;
         try {
-            content = await loadCalendar(this, calendar);
+            ({ content, isCached } = await loadCalendar(this, calendar, this.stopController.signal));
         } catch (err) {
             if (!this.unloading) {
                 this.log.warn(`Error reading "${url}": ${err instanceof Error ? err.message : String(err)}`);
@@ -280,6 +338,7 @@ class Ical extends utils.Adapter {
         if (!content) {
             // an empty file is a calendar without events, so the states of the events are reset
             this.log.warn(`Error reading "${url}": file is empty`);
+            this.occurrences[index] = [];
             return true;
         }
         if (!isCalendarData(content)) {
@@ -296,11 +355,11 @@ class Ical extends utils.Adapter {
             this.log.warn(`Cannot parse "${url}": ${String(err)}`);
             return false;
         }
-        if (this.unloading || !data) {
+        if (this.unloading) {
             return true;
         }
 
-        this.log.info(`processing URL: ${name} ${url}`);
+        this.log.debug(`processing URL: ${name} ${url}`);
         this.log.debug(JSON.stringify(data));
 
         const now = new Date();
@@ -308,31 +367,45 @@ class Ical extends utils.Adapter {
             calendarName: name,
             filter,
             now,
-            previewStart: startOfDay(now, -Number(this.config.daysPast)),
-            // end of the last preview day, so events later on that day are included (#754)
-            previewEnd: getPreviewEnd(now, this.config.daysPreview),
+            previewStart: this.getPreviewStart(now),
+            // The events are evaluated until the next download, so expand more days than displayed
+            previewEnd: getPreviewEnd(now, (parseInt(String(this.config.daysPreview), 10) || 0) + EXTRA_PREVIEW_DAYS),
         };
         this.log.debug(
             `checkICal: startpreview - ${context.previewStart.toString()}, endpreview - ${context.previewEnd.toString()}`,
         );
 
-        await this.processCalendar(data, context);
-        return true;
+        const occurrences = await this.expandCalendar(data ?? {}, context);
+        if (!this.unloading) {
+            this.occurrences[index] = occurrences;
+        }
+        return !isCached;
     }
 
     /**
-     * Process all events of a calendar.
+     * Get the start of the displayed time window.
+     *
+     * @param now current time
+     */
+    private getPreviewStart(now: Date): Date {
+        return startOfDay(now, -Number(this.config.daysPast));
+    }
+
+    /**
+     * Expand all events of a calendar.
      *
      * @param data parsed calendar, the entries are removed while processing to free the memory
      * @param context time window and settings
+     * @returns all occurrences that can be displayed until the next download
      */
-    private async processCalendar(data: CalendarResponse, context: ProcessingContext): Promise<void> {
+    private async expandCalendar(data: CalendarResponse, context: ProcessingContext): Promise<Occurrence[]> {
+        const result: Occurrence[] = [];
         let processedEntries = 0;
         for (const key of Object.keys(data)) {
             if (processedEntries++ % ENTRIES_PER_BATCH === 0) {
                 await new Promise(resolve => setImmediate(resolve));
                 if (this.unloading) {
-                    return;
+                    return [];
                 }
             }
 
@@ -348,32 +421,32 @@ class Ical extends utils.Adapter {
                 entry.start instanceof Date
             ) {
                 this.log.debug(`ev[${key}]: ${JSON.stringify(entry)}`);
-                await this.processEvent(entry, context);
+                for (const occurrence of this.expandEvent(entry, context)) {
+                    result.push(occurrence);
+                }
             }
         }
+        return result;
     }
 
     /**
-     * Process an event with all its occurrences in the time window.
+     * Get all occurrences of an event in the time window.
      *
      * @param entry event of the calendar
      * @param context time window and settings
      */
-    private async processEvent(entry: VEvent, context: ProcessingContext): Promise<void> {
+    private expandEvent(entry: VEvent, context: ProcessingContext): Occurrence[] {
         const event = withEnd(entry);
         if (event.rrule === undefined) {
-            await this.processOccurrence(event, context, ' ');
-            return;
+            const occurrence = this.prepareOccurrence(event, context, ' ');
+            return occurrence ? [occurrence] : [];
         }
 
         const eventLength = getEventLength(event);
-        const occurrences = this.getOccurrences(event, eventLength, context);
-        for (const start of occurrences) {
+        return this.getOccurrences(event, eventLength, context).flatMap(start => {
             const occurrence = this.createOccurrence(event, start, eventLength);
-            if (occurrence) {
-                await this.processOccurrence(occurrence, context, ' rrule ');
-            }
-        }
+            return (occurrence && this.prepareOccurrence(occurrence, context, ' rrule ')) ?? [];
+        });
     }
 
     /**
@@ -445,21 +518,21 @@ class Ical extends utils.Adapter {
     }
 
     /**
-     * Check one event and add it to the table if it is in the time window and not hidden.
+     * Prepare one event for the evaluation. All changes of the event are made here, as it is evaluated many times.
      *
      * @param event single event or one occurrence of a recurring event
      * @param context time window and settings
      * @param rule type of the event in the table
+     * @returns the occurrence or null if it is filtered out or not needed until the next download
      */
-    private async processOccurrence(event: CalendarEvent, context: ProcessingContext, rule: string): Promise<void> {
-        const { calendarName, now, previewStart, previewEnd } = context;
+    private prepareOccurrence(event: CalendarEvent, context: ProcessingContext, rule: string): Occurrence | null {
+        const { calendarName, previewStart, previewEnd } = context;
 
         const summary = getText(event.summary);
-        const location = event.location || '';
 
         // If not start point => ignore it
         if (!event.start) {
-            return;
+            return null;
         }
         event.end = new Date(event.end.getTime());
 
@@ -480,16 +553,36 @@ class Ical extends utils.Adapter {
         }
 
         if (context.filter) {
-            const content = `SUMMARY:${summary}\nDESCRIPTION:${getText(event.description)}\nLOCATION:${getText(location)}`;
+            const content = `SUMMARY:${summary}\nDESCRIPTION:${getText(event.description)}\nLOCATION:${getText(event.location || '')}`;
             // a filter with the flag "g" remembers the last position
             context.filter.lastIndex = 0;
             if (context.filter.test(content)) {
                 this.log.debug(`Event filtered using ${context.filter.toString()} by content: ${content}`);
-                return;
+                return null;
             }
         }
 
+        if (event.start > previewEnd || (event.start < previewStart && event.end < previewStart)) {
+            this.log.debug(
+                `Event ${JSON.stringify(rule)} ${summary} at ${event.start.toString()} filtered out, because it does not belong to the time interval`,
+            );
+            return null;
+        }
+        return { calendarName, event, summary, fullDay, rule };
+    }
+
+    /**
+     * Set the user events for one occurrence and add it to the table if it is displayed now and not hidden.
+     *
+     * @param occurrence single event or one occurrence of a recurring event
+     * @param now time of the calculation
+     */
+    private async processOccurrence(occurrence: Occurrence, now: Date): Promise<void> {
+        const { calendarName, event, summary, fullDay, rule } = occurrence;
         const { start, end } = event;
+        const previewStart = this.getPreviewStart(now);
+        // end of the last preview day, so events later on that day are included (#754)
+        const previewEnd = getPreviewEnd(now, this.config.daysPreview);
         const label = `Event (${fullDay ? 'full day' : 'time'}) ${JSON.stringify(rule)} ${summary} at ${start.toString()}`;
 
         let inTimeWindow = start < now && end > now;
@@ -528,7 +621,7 @@ class Ical extends utils.Adapter {
             _allDay: fullDay,
             _private: event.class === 'PRIVATE',
             _rule: rule,
-            location,
+            location: event.location || '',
             _calName: calendarName,
             _calColor: this.config.calendars.find(calendar => calendar.name === calendarName)?.color,
             _object: event,
@@ -602,17 +695,43 @@ class Ical extends utils.Adapter {
         }
     }
 
-    /** Show dates and terminate the adapter afterwards, even if writing of states failed. */
-    private showDates(): void {
-        this.trackOperation(
-            this.displayDates()
-                .catch(err => this.logStateError('Cannot update states', err))
-                .then(() => !this.unloading && this.scheduleStop()),
-        );
+    /**
+     * Calculate all states from the stored events and plan the next calculation.
+     *
+     * @returns resolves after the states were written
+     */
+    private updateStates(): Promise<void> {
+        this.updateQueue = this.updateQueue.then(() => this.calculateStates());
+        return this.updateQueue;
     }
 
-    private async displayDates(): Promise<void> {
+    private async calculateStates(): Promise<void> {
+        if (this.unloading) {
+            return;
+        }
+        this.clearTimeout(this.updateTimer);
+        const occurrences = this.occurrences.flatMap(calendar => calendar ?? []);
         const now = new Date();
+        try {
+            this.tableEntries = [];
+            for (const event of this.userEvents) {
+                event.processed = false;
+            }
+            for (const occurrence of occurrences) {
+                await this.processOccurrence(occurrence, now);
+            }
+            await this.displayDates(now);
+        } catch (err) {
+            this.logStateError('Cannot update states', err);
+        }
+        if (!this.unloading) {
+            // Based on the time of this calculation, so a change in the meantime is not missed
+            const delay = getUpdateDelay(occurrences, now, this.config.replaceDates) - (Date.now() - now.getTime());
+            this.updateTimer = this.setTimeout(() => void this.updateStates(), Math.max(delay, 1));
+        }
+    }
+
+    private async displayDates(now: Date): Promise<void> {
         const counters = { yesterday: 0, today: 0, tomorrow: 0 };
         const isOnDay = (entry: TableEntry, day: number): boolean =>
             entry._end > startOfDay(now, day) && entry._date < startOfDay(now, day + 1);
@@ -625,12 +744,12 @@ class Ical extends utils.Adapter {
         const table = stringifyTable(this.tableEntries);
         this.log.debug(`Dates array (data.table): ${table}`);
 
-        await this.setStateAsync('data.table', { val: table, ack: true });
-        await this.setStateAsync('data.html', { val: formatHtmlList(this, this.tableEntries), ack: true });
-        await this.setStateAsync('data.text', { val: formatTextList(this, this.tableEntries), ack: true });
-        await this.setStateAsync('data.count', { val: counters.today, ack: true });
-        await this.setStateAsync('data.countTomorrow', { val: counters.tomorrow, ack: true });
-        await this.setStateAsync('data.countYesterday', { val: counters.yesterday, ack: true });
+        await this.setStateChangedAsync('data.table', { val: table, ack: true });
+        await this.setStateChangedAsync('data.html', { val: formatHtmlList(this, this.tableEntries), ack: true });
+        await this.setStateChangedAsync('data.text', { val: formatTextList(this, this.tableEntries), ack: true });
+        await this.setStateChangedAsync('data.count', { val: counters.today, ack: true });
+        await this.setStateChangedAsync('data.countTomorrow', { val: counters.tomorrow, ack: true });
+        await this.setStateChangedAsync('data.countYesterday', { val: counters.yesterday, ack: true });
 
         // set not processed events to false
         for (const event of this.userEvents) {

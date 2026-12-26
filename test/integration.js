@@ -11,30 +11,31 @@ const setupIcsFilterRegex = require(__dirname + '/lib/setupIcsFilterRegex');
 const setupIcsForceFullDay = require(__dirname + '/lib/setupIcsForceFullDay');
 const setupIcsRecurring = require(__dirname + '/lib/setupIcsRecurring');
 const setupIcsPast = require(__dirname + '/lib/setupIcsPast');
+const setupIcsDaemon = require(__dirname + '/lib/setupIcsDaemon');
 
-async function startAdapterAndWaitForStop(harness) {
-    return new Promise(resolve => {
-        harness.startAdapterAndWait()
-            .then(() => {
-                // Wait for adapter stop
-                harness.on('stateChange', async (id, state) => {
-                    if (
-                        id === `system.adapter.${harness.adapterName}.0.alive` &&
-                        state &&
-                        state.val === false
-                    ) {
-                        setTimeout(() => {
-                            resolve(true);
-                        }, 2000);
-                    }
-                });
-            });
-    });
+/**
+ * Start the adapter and wait until all states are written.
+ *
+ * info.connection is written after all other states
+ */
+async function startAdapterAndWaitForData(harness) {
+    await harness.startAdapterAndWait(true);
+}
+
+async function waitForState(harness, id, val, timeout) {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+        const state = await harness.states.getStateAsync(id);
+        if (state && state.val === val) {
+            return state;
+        }
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw new Error(`${id} did not change to ${val}`);
 }
 
 // Run integration tests - See https://github.com/ioBroker/testing for a detailed explanation and further options
 tests.integration(path.join(__dirname, '..'), {
-    allowedExitCodes: [11],
     defineAdditionalTests({ suite }) {
 
         suite('Test Today', getHarness => {
@@ -50,7 +51,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsToday.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event count', async function () {
@@ -169,7 +170,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsEvent.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event count', async function () {
@@ -251,7 +252,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsFilter.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event count', async function () {
@@ -289,7 +290,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsFilterRegex.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event count', async function () {
@@ -327,7 +328,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsForceFullDay.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event count', async function () {
@@ -409,7 +410,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsRecurring.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event table', async function () {
@@ -436,7 +437,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsPast.getInstanceConfig());
 
-                return startAdapterAndWaitForStop(harness);
+                return startAdapterAndWaitForData(harness);
             });
 
             it('Check event table', async function () {
@@ -463,6 +464,85 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataCountYesterday = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countYesterday`);
                 assert.equal(stateDataCountYesterday.val, 2);
 
+            });
+        });
+
+        suite('Test Daemon', getHarness => {
+            /**
+             * @type {IntegrationTestHarness}
+             */
+            let harness;
+            let event;
+            before(async function () {
+                this.timeout(60000);
+
+                event = setupIcsDaemon.setup(0);
+
+                harness = getHarness();
+                await harness.changeAdapterConfig(harness.adapterName, setupIcsDaemon.getInstanceConfig());
+
+                return startAdapterAndWaitForData(harness);
+            });
+
+            it('Switches the event at its start and end without reading the calendar again', async function () {
+                this.timeout(60000);
+                // The calendar cannot be read anymore
+                setupIcsDaemon.remove();
+
+                const id = `${harness.adapterName}.0.events.0`;
+                assert.equal((await harness.states.getStateAsync(`${id}.now.DaemonEvent`)).val, false);
+                assert.equal((await harness.states.getStateAsync(`${id}.later.DaemonEvent`)).val, true);
+
+                const started = await waitForState(harness, `${id}.now.DaemonEvent`, true, 30000);
+                assert.ok(started.ts >= event.start && started.ts - event.start <= 1500, `started ${started.ts - event.start} ms late`);
+                await waitForState(harness, `${id}.later.DaemonEvent`, false, 2000);
+
+                const ended = await waitForState(harness, `${id}.now.DaemonEvent`, false, 30000);
+                assert.ok(ended.ts >= event.end && ended.ts - event.end <= 1500, `ended ${ended.ts - event.end} ms late`);
+                // Not active anymore, so it is not displayed
+                await waitForState(harness, `${harness.adapterName}.0.data.table`, '[]', 2000);
+                assert.equal(harness.isAdapterRunning(), true);
+            });
+
+            it('Reads the calendar with control.refresh and keeps the events if it cannot be read', async function () {
+                this.timeout(30000);
+                const refresh = `${harness.adapterName}.0.control.refresh`;
+                const connection = `${harness.adapterName}.0.info.connection`;
+                const countTomorrow = `${harness.adapterName}.0.data.countTomorrow`;
+
+                setupIcsDaemon.setup(1);
+                await harness.states.setStateAsync(refresh, { val: true, ack: false });
+                await waitForState(harness, countTomorrow, 1, 10000);
+                assert.equal((await harness.states.getStateAsync(refresh)).ack, true);
+                assert.equal((await harness.states.getStateAsync(connection)).val, true);
+
+                setupIcsDaemon.remove();
+                await harness.states.setStateAsync(refresh, { val: true, ack: false });
+                await waitForState(harness, connection, false, 10000);
+                assert.equal((await harness.states.getStateAsync(countTomorrow)).val, 1);
+            });
+        });
+
+        suite('Test Migration', getHarness => {
+            it('Converts the schedule of an existing instance', async function () {
+                this.timeout(60000);
+                const harness = getHarness();
+                await harness.changeAdapterConfig(harness.adapterName, {
+                    common: { mode: 'schedule', schedule: '14 0 * * *' },
+                });
+                await harness.startAdapterAndWait();
+
+                const id = `system.adapter.${harness.adapterName}.0`;
+                const end = Date.now() + 20000;
+                let obj;
+                do {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    obj = await harness.objects.getObjectAsync(id);
+                } while (obj.common.mode !== 'daemon' && Date.now() < end);
+
+                assert.equal(obj.common.mode, 'daemon');
+                assert.equal(obj.native.pollInterval, 1440);
+                assert.ok(obj.native.calendars.length > 0);
             });
         });
 
