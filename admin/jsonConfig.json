@@ -98,6 +98,10 @@
                         {
                             "label": "Español",
                             "value": "es"
+                        },
+                        {
+                            "label": "Polski",
+                            "value": "pl"
                         }
                     ],
                     "default": "en",

@@ -35,6 +35,9 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 -->
 ### **WORK IN PROGRESS**
 * (Schimi1983) The start of a recurring series is available again in data.table (`_object.rrule.origOptions.dtstart`), it was missing since the update of node-ical (#869)
+* (Schimi1983) Fixed translations of the remaining time of running events: correct Russian plural forms, Italian/French/Spanish no longer use "left" as a direction, Portuguese texts added
+* (Schimi1983) Fixed Russian texts for "in 3-6 days" (were one day off) and "four weeks left"
+* (Schimi1983) Polish can be selected as language for the HTML output
 
 ### 1.22.0 (2026-12-19)
 * (Schimi1983) Calendar links starting with webcal:// (e.g. Apple iCloud) are supported now (#604)
