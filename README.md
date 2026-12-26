@@ -34,6 +34,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (Schimi1983) Rewrote the documentation, it still described options that no longer exist (#753)
 * (Schimi1983) The first date of a recurring series is always shown, even if the recurrence rule does not return it
 * (Schimi1983) The adapter runs permanently now (mode `daemon` instead of `schedule`): event states and `data.*` change exactly when an event starts or ends and at midnight
 * (Schimi1983) The calendars are downloaded in a configurable interval instead of at fixed times. The schedule of existing instances is converted automatically during the first start
