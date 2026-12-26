@@ -47,8 +47,8 @@ export function isRemoteUrl(urlOrFile: string): boolean {
  * Make sure the first occurrence (DTSTART) of a recurring event is part of the dates.
  *
  * RFC 5545 says DTSTART always counts as the first occurrence, even if it does not
- * match the RRULE. Outlook/Exchange exports yearly series with an UNTIL before DTSTART
- * (#718), for which the rrule library returns no date at all.
+ * match the RRULE. The rrule library does not return it if UNTIL is a whole day before DTSTART
+ * and, west of UTC, if an all-day series starts on the first day of the search window.
  *
  * @param dates occurrences returned by rrule.between()
  * @param start DTSTART of the event

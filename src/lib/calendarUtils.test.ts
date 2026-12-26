@@ -60,7 +60,7 @@ describe('calendarUtils', () => {
         const from = new Date(2026, 11, 18);
         const to = new Date(2026, 11, 28);
 
-        it('adds DTSTART if the rule returns no date (#718, UNTIL before DTSTART)', () => {
+        it('adds DTSTART if the rule returns no date (e.g. UNTIL before DTSTART)', () => {
             const start = new Date(2026, 11, 20);
             const dates = includeSeriesStart([], start, from, to, true);
             assert.deepEqual(
