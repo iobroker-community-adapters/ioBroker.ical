@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "ical",
-    "version": "1.24.0",
+    "version": "1.24.1",
     "news": {
+      "1.24.1": {
+        "en": "`control.refresh` is no longer ignored if the calendars are being read at this moment",
+        "de": "`control.refresh` wird nicht mehr ignoriert, wenn die Kalender gerade eingelesen werden",
+        "ru": "`control.refresh` больше не игнорируется, если календари в этот момент считываются",
+        "pt": "`control.refresh` já não é ignorado se os calendários estiverem a ser lidos nesse momento",
+        "nl": "`control.refresh` wordt niet meer genegeerd als de agenda's op dat moment worden ingelezen",
+        "fr": "`control.refresh` n'est plus ignoré si les calendriers sont en cours de lecture à ce moment",
+        "it": "`control.refresh` non viene più ignorato se in quel momento i calendari sono in fase di lettura",
+        "es": "`control.refresh` ya no se ignora si los calendarios se están leyendo en ese momento",
+        "pl": "`control.refresh` nie jest już ignorowany, gdy kalendarze są w tym momencie odczytywane",
+        "uk": "`control.refresh` більше не ігнорується, якщо календарі в цей момент зчитуються",
+        "zh-cn": "正在读取日历时，不再忽略 `control.refresh`"
+      },
       "1.24.0": {
         "en": "The adapter runs permanently now: states change exactly when an event starts or ends and at midnight\nThe calendars are downloaded in a configurable interval. The schedule of existing instances is converted automatically during the first start\nAdded `control.refresh` to read the calendars immediately and `info.connection`\nStates are only written if their value has changed\nThe first date of a recurring series is always shown",
         "de": "Der Adapter läuft jetzt dauerhaft: Die Zustände ändern sich genau zu Beginn und Ende eines Termins und um Mitternacht\nDie Kalender werden in einem einstellbaren Intervall heruntergeladen. Der Zeitplan bestehender Instanzen wird beim ersten Start automatisch umgestellt\nNeu: `control.refresh` zum sofortigen Einlesen der Kalender und `info.connection`\nZustände werden nur noch geschrieben, wenn sich ihr Wert geändert hat\nDer erste Termin einer Serie wird immer angezeigt",
@@ -80,19 +93,6 @@
         "pl": "Zaktualizuj node-ical z 0.27.1 do 0.27.2\nZdarzenia z czasem są przechowywane również dla skonfigurowanych minionych dni (DaysPast)",
         "uk": "Оновлення нод-ical з 0.27.1 до 0.27.2\nПодії з часом зберігаються і протягом налаштованих минулих днів (DaysLast)",
         "zh-cn": "将 node-ical 从 0.27.1 更新到 0.27.2\n带有时间的事件也会保留过去几天的配置 (DaysPast)"
-      },
-      "1.21.0": {
-        "en": "Update node-ical from 0.26.1 to 0.27.1",
-        "de": "Node-ical von 0.26.1 auf 0.27.1 aktualisieren",
-        "ru": "Обновление node-ical от 0.26.1 до 0.27.1",
-        "pt": "Atualizar o nó-ical de 0.26.1 a 0.27.1",
-        "nl": "Update node-ical van 0,26,1 tot 0,27.1",
-        "fr": "Mettre à jour le nœud entre 0,26.1 et 0,27.1",
-        "it": "Node-ical aggiornamento da 0.26.1 a 0.27.1",
-        "es": "Actualización node-ical de 0.26.1 a 0.27.1",
-        "pl": "Aktualizuj node-ical od 0.26.1 do 0.27.1",
-        "uk": "Update node-ical від 0.26.1 до 0.27.1",
-        "zh-cn": "将节点从0.26.1更新到0.27.1"
       }
     },
     "titleLang": {
