@@ -1,7 +1,5 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const isCalendarData = require('../lib/isCalendarData');
+import assert from 'node:assert/strict';
+import { isCalendarData } from './isCalendarData';
 
 describe('isCalendarData', () => {
     it('accepts iCalendar content', () => {

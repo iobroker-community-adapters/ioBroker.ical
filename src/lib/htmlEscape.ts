@@ -1,6 +1,4 @@
-'use strict';
-
-const HTML_ESCAPES = {
+const HTML_ESCAPES: Record<string, string> = {
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -14,10 +12,10 @@ const HTML_ESCAPES = {
  * Calendar texts come from external sources (shared or subscribed calendars),
  * so they must not be able to inject markup or scripts into data.html.
  *
- * @param {unknown} text text to escape
- * @returns {string} HTML-safe text
+ * @param text text to escape
+ * @returns HTML-safe text
  */
-function escapeHtml(text) {
+export function escapeHtml(text: string | number | null | undefined): string {
     if (text === undefined || text === null) {
         return '';
     }
@@ -31,19 +29,14 @@ function escapeHtml(text) {
  * (e.g. quotes, semicolons or angle brackets from a calendar COLOR property)
  * is replaced by the fallback.
  *
- * @param {unknown} color color from the calendar or the configuration
- * @param {string} [fallback] value to use if the color is not safe
- * @returns {string} safe color value
+ * @param color color from the calendar or the configuration
+ * @param fallback value to use if the color is not safe
+ * @returns safe color value
  */
-function safeCssColor(color, fallback = '') {
+export function safeCssColor(color: unknown, fallback = ''): string {
     if (typeof color !== 'string') {
         return fallback;
     }
     const value = color.trim();
     return /^[#a-zA-Z0-9(),.%\s-]{1,64}$/.test(value) ? value : fallback;
 }
-
-module.exports = {
-    escapeHtml,
-    safeCssColor,
-};

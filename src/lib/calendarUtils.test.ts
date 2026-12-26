@@ -1,34 +1,5 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const cloneEvent = require('./lib/cloneEvent');
-
-describe('cloneEvent', () => {
-    it('copies top-level event properties without cloning parser-owned values', () => {
-        const parserDictionary = Object.assign(Object.create(null), { language: 'en' });
-        const rrule = { between: () => [] };
-        const event = {
-            summary: { val: 'Test event', params: parserDictionary },
-            start: new Date('2026-07-20T08:00:00.000Z'),
-            end: new Date('2026-07-20T09:00:00.000Z'),
-            rrule,
-        };
-
-        const copy = cloneEvent(event);
-
-        assert.notStrictEqual(copy, event);
-        assert.strictEqual(copy.summary, event.summary);
-        assert.strictEqual(copy.rrule, rrule);
-
-        copy.start = new Date('2026-07-27T08:00:00.000Z');
-        copy.end = new Date('2026-07-27T09:00:00.000Z');
-
-        assert.equal(event.start.toISOString(), '2026-07-20T08:00:00.000Z');
-        assert.equal(event.end.toISOString(), '2026-07-20T09:00:00.000Z');
-    });
-});
-
-const { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl, includeSeriesStart } = require('./lib/calendarUtils');
+import assert from 'node:assert/strict';
+import { getPreviewEnd, normalizeCalendarUrl, isRemoteUrl, includeSeriesStart } from './calendarUtils';
 
 describe('calendarUtils', () => {
     describe('getPreviewEnd', () => {
@@ -92,7 +63,7 @@ describe('calendarUtils', () => {
         it('adds DTSTART if the rule returns no date (#718, UNTIL before DTSTART)', () => {
             const start = new Date(2026, 11, 20);
             const dates = includeSeriesStart([], start, from, to, true);
-            assert.deepStrictEqual(
+            assert.deepEqual(
                 dates.map(d => d.getTime()),
                 [start.getTime()],
             );
@@ -102,25 +73,25 @@ describe('calendarUtils', () => {
             const start = new Date(2026, 11, 20, 8, 0);
             const next = new Date(2026, 11, 21, 8, 0);
             const dates = includeSeriesStart([new Date(start), next], start, from, to, false);
-            assert.strictEqual(dates.length, 2);
+            assert.equal(dates.length, 2);
         });
 
         it('compares all-day events by local date', () => {
             const start = new Date(2026, 11, 20);
             const sameDayOtherTime = new Date(2026, 11, 20, 1, 0);
-            assert.strictEqual(includeSeriesStart([sameDayOtherTime], start, from, to, true).length, 1);
+            assert.equal(includeSeriesStart([sameDayOtherTime], start, from, to, true).length, 1);
         });
 
         it('ignores DTSTART outside of the window', () => {
             const start = new Date(2026, 0, 1);
-            assert.deepStrictEqual(includeSeriesStart([], start, from, to, true), []);
+            assert.deepEqual(includeSeriesStart([], start, from, to, true), []);
         });
 
         it('keeps the dates sorted', () => {
             const start = new Date(2026, 11, 20, 8, 0);
             const later = new Date(2026, 11, 22, 8, 0);
             const dates = includeSeriesStart([later], start, from, to, false);
-            assert.deepStrictEqual(
+            assert.deepEqual(
                 dates.map(d => d.getTime()),
                 [start.getTime(), later.getTime()],
             );

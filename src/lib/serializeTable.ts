@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Convert a recurrence rule into plain data for data.table.
  *
@@ -9,18 +7,19 @@
  * e.g. `_object.rrule.origOptions.dtstart` (start of the series).
  * This restores the fields of the former rrule.js object.
  *
- * @param {any} rrule recurrence rule of an event
- * @returns {any} plain object or the unchanged value
+ * @param rrule recurrence rule of an event
+ * @returns plain object or the unchanged value
  */
-function plainRrule(rrule) {
+function plainRrule(rrule: unknown): unknown {
     if (!rrule || typeof rrule !== 'object' || !('origOptions' in rrule)) {
         return rrule;
     }
     try {
+        const rule = rrule as { origOptions: unknown; options: unknown; toString: () => string };
         return {
-            origOptions: rrule.origOptions,
-            options: rrule.options,
-            rule: rrule.toString(),
+            origOptions: rule.origOptions,
+            options: rule.options,
+            rule: rule.toString(),
         };
     } catch {
         return undefined;
@@ -30,11 +29,9 @@ function plainRrule(rrule) {
 /**
  * JSON.stringify for the events array written to data.table.
  *
- * @param {Array<object>} datesArray events
- * @returns {string} JSON string
+ * @param entries events
+ * @returns JSON string
  */
-function stringifyTable(datesArray) {
-    return JSON.stringify(datesArray, (key, value) => (key === 'rrule' ? plainRrule(value) : value));
+export function stringifyTable(entries: object[]): string {
+    return JSON.stringify(entries, (key, value: unknown) => (key === 'rrule' ? plainRrule(value) : value));
 }
-
-module.exports = { stringifyTable };

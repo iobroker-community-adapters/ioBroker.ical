@@ -1,4 +1,4 @@
-'use strict';
+import { startOfDay } from './dateUtils';
 
 /**
  * Calculate the end of the preview window.
@@ -7,13 +7,13 @@
  * not at the current time of that day. With 0 preview days the window ends tonight,
  * so events later today are still recognized (e.g. for the "later" states).
  *
- * @param {Date} now current date and time
- * @param {number|string} daysPreview configured preview days
- * @returns {Date} end of the preview window
+ * @param now current date and time
+ * @param daysPreview configured preview days
+ * @returns end of the preview window
  */
-function getPreviewEnd(now, daysPreview) {
+export function getPreviewEnd(now: Date, daysPreview: number | string): Date {
     const end = new Date(now.getTime());
-    end.setDate(end.getDate() + (parseInt(daysPreview, 10) || 0));
+    end.setDate(end.getDate() + (parseInt(String(daysPreview), 10) || 0));
     end.setHours(23, 59, 59, 999);
     return end;
 }
@@ -25,10 +25,10 @@ function getPreviewEnd(now, daysPreview) {
  * These are plain HTTPS downloads, so they are converted to `https://`.
  * Everything else is returned unchanged (also local file names).
  *
- * @param {string} urlOrFile configured URL or file name
- * @returns {string} URL usable for an HTTP(S) request or the unchanged file name
+ * @param urlOrFile configured URL or file name
+ * @returns URL usable for an HTTP(S) request or the unchanged file name
  */
-function normalizeCalendarUrl(urlOrFile) {
+export function normalizeCalendarUrl(urlOrFile: string): string {
     const value = (urlOrFile || '').trim();
     return value.replace(/^webcals?:\/\//i, 'https://');
 }
@@ -36,10 +36,10 @@ function normalizeCalendarUrl(urlOrFile) {
 /**
  * Check if the configured source is a remote URL (and not a file).
  *
- * @param {string} urlOrFile configured URL or file name (already normalized)
- * @returns {boolean} true for http:// and https:// URLs
+ * @param urlOrFile configured URL or file name (already normalized)
+ * @returns true for http:// and https:// URLs
  */
-function isRemoteUrl(urlOrFile) {
+export function isRemoteUrl(urlOrFile: string): boolean {
     return /^https?:\/\//i.test(urlOrFile || '');
 }
 
@@ -50,28 +50,21 @@ function isRemoteUrl(urlOrFile) {
  * match the RRULE. Outlook/Exchange exports yearly series with an UNTIL before DTSTART
  * (#718), for which the rrule library returns no date at all.
  *
- * @param {Date[]} dates occurrences returned by rrule.between()
- * @param {Date} start DTSTART of the event
- * @param {Date} from start of the search window
- * @param {Date} to end of the search window
- * @param {boolean} dateOnly true for all-day events (compare by local date)
- * @returns {Date[]} dates including the start, sorted
+ * @param dates occurrences returned by rrule.between()
+ * @param start DTSTART of the event
+ * @param from start of the search window
+ * @param to end of the search window
+ * @param dateOnly true for all-day events (compare by local date)
+ * @returns dates including the start, sorted
  */
-function includeSeriesStart(dates, start, from, to, dateOnly) {
-    if (!(start instanceof Date) || start < from || start > to) {
+export function includeSeriesStart(dates: Date[], start: Date, from: Date, to: Date, dateOnly: boolean): Date[] {
+    if (start < from || start > to) {
         return dates;
     }
-    const key = d => (dateOnly ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() : d.getTime());
+    const key = (date: Date): number => (dateOnly ? startOfDay(date) : date).getTime();
     const startKey = key(start);
-    if (dates.some(d => key(d) === startKey)) {
+    if (dates.some(date => key(date) === startKey)) {
         return dates;
     }
     return [new Date(start.getTime()), ...dates].sort((a, b) => a.getTime() - b.getTime());
 }
-
-module.exports = {
-    includeSeriesStart,
-    getPreviewEnd,
-    normalizeCalendarUrl,
-    isRemoteUrl,
-};

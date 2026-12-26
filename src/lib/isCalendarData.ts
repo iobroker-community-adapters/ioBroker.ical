@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Check if downloaded or read content is an iCalendar file.
  *
@@ -7,14 +5,12 @@
  * the password was changed or a session expired). node-ical parses such content
  * without an error into an empty calendar, which would reset all event states.
  *
- * @param {string|Buffer|undefined|null} data content to check
- * @returns {boolean} true if the content contains a VCALENDAR block
+ * @param data content to check
+ * @returns true if the content contains a VCALENDAR block
  */
-function isCalendarData(data) {
+export function isCalendarData(data: string | Buffer | undefined | null): boolean {
     if (!data) {
         return false;
     }
     return /BEGIN:VCALENDAR/i.test(data.toString());
 }
-
-module.exports = isCalendarData;

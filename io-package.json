@@ -153,6 +153,7 @@
       "config": "json"
     },
     "allowInit": true,
+    "nogit": true,
     "extIcon": "https://raw.githubusercontent.com/iobroker-community-adapters/ioBroker.ical/master/admin/ical.png",
     "type": "date-and-time",
     "connectionType": "cloud",

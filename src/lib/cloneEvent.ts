@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Copy an iCalendar event before changing occurrence-specific top-level properties.
  *
@@ -8,12 +6,9 @@
  * a null prototype and cannot be processed by clone utilities that call
  * `value.hasOwnProperty()`.
  *
- * @template {Record<string, unknown>} T
- * @param {T} event event returned by node-ical
- * @returns {T} event copy
+ * @param event event returned by node-ical
+ * @returns event copy
  */
-function cloneEvent(event) {
+export function cloneEvent<T extends object>(event: T): T {
     return { ...event };
 }
-
-module.exports = cloneEvent;
