@@ -33,7 +33,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.24.1 (2026-12-26)
 * (GermanBluefox) `control.refresh` is no longer ignored if the calendars are being read at this moment
 
 ### 1.24.0 (2026-12-26)
@@ -66,13 +66,6 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 * (GermanBluefox) Fixed 'get state error: Connection is closed' warning on scheduled runs (#630)
 * (copilot) Adapter requires node.js >= 22.19.0 now
 * (GermanBluefox) Updated node-ical from 0.27.3 to 0.27.7 and @iobroker/adapter-core to 3.5.0
-
-### 1.21.2 (2026-10-03)
-* (jens-maus) Change common.role to value for count data points
-* (jens-maus) Remove obsolete json-schema dependency
-* (jens-maus) Convert translations to short i18n format
-* (jens-maus) Bump iobroker/testing to 6.3.0
-* (jens-maus) Update node-ical from 0.27.2 to 0.27.3
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

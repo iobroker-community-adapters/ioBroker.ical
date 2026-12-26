@@ -1,4 +1,11 @@
 # Older changes
+## 1.21.2 (2026-10-03)
+* (jens-maus) Change common.role to value for count data points
+* (jens-maus) Remove obsolete json-schema dependency
+* (jens-maus) Convert translations to short i18n format
+* (jens-maus) Bump iobroker/testing to 6.3.0
+* (jens-maus) Update node-ical from 0.27.2 to 0.27.3
+
 ## 1.21.1 (2026-09-13)
 * (jens-maus) Update node-ical from 0.27.1 to 0.27.2
 * (typhosj) Events with a time are kept for the configured past days as well (daysPast)
