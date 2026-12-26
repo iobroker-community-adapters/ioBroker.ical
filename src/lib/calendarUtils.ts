@@ -1,3 +1,5 @@
+import { startOfDay } from './dateUtils';
+
 /**
  * Calculate the end of the preview window.
  *
@@ -39,4 +41,30 @@ export function normalizeCalendarUrl(urlOrFile: string): string {
  */
 export function isRemoteUrl(urlOrFile: string): boolean {
     return /^https?:\/\//i.test(urlOrFile || '');
+}
+
+/**
+ * Make sure the first occurrence (DTSTART) of a recurring event is part of the dates.
+ *
+ * RFC 5545 says DTSTART always counts as the first occurrence, even if it does not
+ * match the RRULE. The rrule library does not return it if UNTIL is a whole day before DTSTART
+ * and, west of UTC, if an all-day series starts on the first day of the search window.
+ *
+ * @param dates occurrences returned by rrule.between()
+ * @param start DTSTART of the event
+ * @param from start of the search window
+ * @param to end of the search window
+ * @param dateOnly true for all-day events (compare by local date)
+ * @returns dates including the start, sorted
+ */
+export function includeSeriesStart(dates: Date[], start: Date, from: Date, to: Date, dateOnly: boolean): Date[] {
+    if (start < from || start > to) {
+        return dates;
+    }
+    const key = (date: Date): number => (dateOnly ? startOfDay(date) : date).getTime();
+    const startKey = key(start);
+    if (dates.some(date => key(date) === startKey)) {
+        return dates;
+    }
+    return [new Date(start.getTime()), ...dates].sort((a, b) => a.getTime() - b.getTime());
 }

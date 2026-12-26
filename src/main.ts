@@ -4,7 +4,7 @@ import type { CalendarResponse, VEvent } from 'node-ical';
 
 import type { CalendarConfig, UserEventConfig } from './lib/adapter-config';
 import { buildFilter } from './lib/buildFilter';
-import { getPreviewEnd } from './lib/calendarUtils';
+import { getPreviewEnd, includeSeriesStart } from './lib/calendarUtils';
 import { cloneEvent } from './lib/cloneEvent';
 import { addOffset, isMidnight, startOfDay, treatAsUTC } from './lib/dateUtils';
 import { formatDate } from './lib/formatDate';
@@ -465,6 +465,7 @@ class Ical extends utils.Adapter {
         let dates: Date[] = [];
         try {
             dates = event.rrule!.between(from, previewEnd, true);
+            dates = includeSeriesStart(dates, event.start, from, previewEnd, event.datetype === 'date');
         } catch (e) {
             this.log.error(
                 `Issue detected in RRule, event ignored; Please forward debug information to iobroker.ical developer: ${e instanceof Error ? e.stack : String(e)}\n` +
