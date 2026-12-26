@@ -33,7 +33,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.22.1 (2026-12-26)
 * (Schimi1983) The start of a recurring series is available again in data.table (`_object.rrule.origOptions.dtstart`), it was missing since the update of node-ical (#869)
 * (Schimi1983) Fixed translations of the remaining time of running events: correct Russian plural forms, Italian/French/Spanish no longer use "left" as a direction, Portuguese texts added
 * (Schimi1983) Fixed Russian texts for "in 3-6 days" (were one day off) and "four weeks left"
@@ -63,10 +63,6 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 
 ### 1.21.0 (2026-07-21)
 * (jens-maus) Update node-ical from 0.26.1 to 0.27.1
-
-### 1.20.1 (2026-05-07)
-* (jens-maus) Update node-ical from 0.26.0 to 0.26.1
-* (copilot) Adapter requires node.js >= 22 now
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
