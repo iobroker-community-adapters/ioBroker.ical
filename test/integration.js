@@ -503,6 +503,8 @@ tests.integration(path.join(__dirname, '..'), {
                 const id = `${harness.adapterName}.0.events.0`;
                 assert.equal((await harness.states.getStateAsync(`${id}.now.DaemonEvent`)).val, false);
                 assert.equal((await harness.states.getStateAsync(`${id}.later.DaemonEvent`)).val, true);
+                // Event without duration
+                assert.equal((await harness.states.getStateAsync(`${id}.now.DaemonTrigger`)).val, true);
 
                 const started = await waitForState(harness, `${id}.now.DaemonEvent`, true, 30000);
                 assert.ok(started.ts >= event.start && started.ts - event.start <= 1500, `started ${started.ts - event.start} ms late`);
@@ -510,6 +512,7 @@ tests.integration(path.join(__dirname, '..'), {
 
                 const ended = await waitForState(harness, `${id}.now.DaemonEvent`, false, 30000);
                 assert.ok(ended.ts >= event.end && ended.ts - event.end <= 1500, `ended ${ended.ts - event.end} ms late`);
+                await waitForState(harness, `${id}.now.DaemonTrigger`, false, 2000);
                 // Not active anymore, so it is not displayed
                 await waitForState(harness, `${harness.adapterName}.0.data.table`, '[]', 2000);
                 assert.equal(harness.isAdapterRunning(), true);

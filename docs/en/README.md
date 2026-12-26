@@ -147,6 +147,8 @@ These states exist for every configured event:
 
 Spaces and some special characters of the name are omitted in the state.
 
+An event with the same start and end can be used as a trigger: `now` is `true` for one minute.
+
 | Column | Meaning |
 |---|---|
 | Name | Text to search for in the title |

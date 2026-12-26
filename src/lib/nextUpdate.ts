@@ -3,6 +3,20 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 // The timer is checked at least once an hour, so a changed system clock has no lasting effect
 const MAX_DELAY = HOUR;
+// Events without duration (start = end) are used as trigger, so they are active for a short time
+const TRIGGER_DURATION = MINUTE;
+
+/**
+ * Get the time until which an event is active.
+ *
+ * @param event event with its start and end
+ * @param event.start start of the event
+ * @param event.end end of the event
+ * @returns the end of the event or a later time if the event has no duration
+ */
+export function getActiveEnd({ start, end }: { start: Date; end: Date }): Date {
+    return end > start ? end : new Date(start.getTime() + TRIGGER_DURATION);
+}
 
 /**
  * Get the time until the text with the remaining time ("still 3 hours left") changes.
@@ -40,7 +54,7 @@ export function getUpdateDelay(
 
     for (const { event } of occurrences) {
         const start = event.start.getTime();
-        const end = event.end.getTime();
+        const end = getActiveEnd(event).getTime();
         if (start >= time) {
             delay = Math.min(delay, start + 1 - time);
         }

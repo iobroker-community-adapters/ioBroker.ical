@@ -147,6 +147,8 @@ Für jedes Ereignis gibt es diese Datenpunkte:
 
 Leerzeichen und einige Sonderzeichen im Namen fallen im Datenpunkt weg.
 
+Ein Termin mit gleichem Beginn und Ende eignet sich als Auslöser: `now` ist dann eine Minute lang `true`.
+
 | Spalte | Bedeutung |
 |---|---|
 | Name | Text, der im Titel gesucht wird |

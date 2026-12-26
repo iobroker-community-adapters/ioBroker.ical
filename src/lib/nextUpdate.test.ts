@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getCountdownDelay, getUpdateDelay } from './nextUpdate';
+import { getActiveEnd, getCountdownDelay, getUpdateDelay } from './nextUpdate';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -21,6 +21,15 @@ describe('nextUpdate', () => {
         assert.equal(getUpdateDelay([occurrence(0, 5 * MINUTE)], now, false), 1);
         assert.equal(getUpdateDelay([occurrence(-MINUTE, 0)], now, false), 1);
         assert.equal(getUpdateDelay([occurrence(-MINUTE, -1)], now, false), HOUR);
+    });
+
+    it('keeps events without duration active for one minute (#639)', () => {
+        const { event } = occurrence(0, 0);
+        assert.equal(getActiveEnd(event).getTime(), now.getTime() + MINUTE);
+        assert.equal(getActiveEnd(occurrence(0, 1000).event).getTime(), now.getTime() + 1000);
+        assert.equal(getUpdateDelay([occurrence(0, 0)], now, false), 1);
+        assert.equal(getUpdateDelay([occurrence(-1, -1)], now, false), MINUTE);
+        assert.equal(getUpdateDelay([occurrence(-MINUTE - 1, -MINUTE - 1)], now, false), HOUR);
     });
 
     it('checks at midnight and at least once an hour', () => {

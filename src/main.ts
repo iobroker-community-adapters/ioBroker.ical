@@ -13,7 +13,7 @@ import { getText } from './lib/getText';
 import { insertSorted } from './lib/insertSorted';
 import { isCalendarData } from './lib/isCalendarData';
 import { loadCalendar } from './lib/loadCalendar';
-import { getUpdateDelay } from './lib/nextUpdate';
+import { getActiveEnd, getUpdateDelay } from './lib/nextUpdate';
 import { findChangedOccurrence, getChangedOccurrencesOutside, isExcludedDate } from './lib/occurrences';
 import { DEFAULT_INTERVAL, getPollDelay, normalizeInterval, scheduleToInterval } from './lib/pollInterval';
 import { stringifyTable } from './lib/serializeTable';
@@ -594,12 +594,13 @@ class Ical extends utils.Adapter {
     private async processOccurrence(occurrence: Occurrence, now: Date): Promise<void> {
         const { calendarName, event, summary, fullDay, rule } = occurrence;
         const { start, end } = event;
+        const activeEnd = getActiveEnd(event);
         const previewStart = this.getPreviewStart(now);
         // end of the last preview day, so events later on that day are included (#754)
         const previewEnd = getPreviewEnd(now, this.config.daysPreview);
         const label = `Event (${fullDay ? 'full day' : 'time'}) ${JSON.stringify(rule)} ${summary} at ${start.toString()}`;
 
-        let inTimeWindow = start < now && end > now;
+        let inTimeWindow = start < now && activeEnd > now;
         if (fullDay) {
             inTimeWindow ||= (start < previewEnd && start >= previewStart) || (end > previewStart && end <= previewEnd);
         } else {
@@ -608,8 +609,8 @@ class Ical extends utils.Adapter {
             // visible until previewStart, exactly like full day events do.
             const pastLimit = Number(this.config.daysPast) > 0 ? previewStart : now;
             inTimeWindow ||=
-                (start >= previewStart && start < previewEnd && end >= pastLimit) ||
-                (end >= pastLimit && end <= previewEnd);
+                (start >= previewStart && start < previewEnd && activeEnd >= pastLimit) ||
+                (activeEnd >= pastLimit && activeEnd <= previewEnd);
         }
         if (!inTimeWindow) {
             this.log.debug(`${label} filtered out, because it does not belong to the time interval`);
@@ -830,11 +831,13 @@ function getUserEventsOfDays(config: UserEventConfig, days: number): UserEvent[]
 function isActive(userEvent: UserEvent, event: CalendarEvent, now: Date): boolean {
     switch (userEvent.type) {
         case 'now':
-            return event.start <= now && now <= event.end;
+            return event.start <= now && now <= getActiveEnd(event);
         case 'later':
             return event.start > now && event.start < startOfDay(now, 1);
         default:
-            return event.end > startOfDay(now, userEvent.day) && event.start < startOfDay(now, userEvent.day + 1);
+            return (
+                getActiveEnd(event) > startOfDay(now, userEvent.day) && event.start < startOfDay(now, userEvent.day + 1)
+            );
     }
 }
 

@@ -33,6 +33,9 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (Schimi1983) Events without duration (start = end) switch the event states for one minute (#639)
+
 ### 1.24.2 (2026-12-26)
 * (Schimi1983) Rewrote the documentation, it still described options that no longer exist (#753)
 * (Schimi1983) A single date of a series is also shown if it was moved from a day outside of the displayed period (#987)
