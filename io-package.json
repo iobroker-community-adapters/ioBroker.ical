@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "ical",
-    "version": "1.23.0",
+    "version": "1.24.0",
     "news": {
+      "1.24.0": {
+        "en": "The adapter runs permanently now: states change exactly when an event starts or ends and at midnight\nThe calendars are downloaded in a configurable interval. The schedule of existing instances is converted automatically during the first start\nAdded `control.refresh` to read the calendars immediately and `info.connection`\nStates are only written if their value has changed\nThe first date of a recurring series is always shown",
+        "de": "Der Adapter läuft jetzt dauerhaft: Die Zustände ändern sich genau zu Beginn und Ende eines Termins und um Mitternacht\nDie Kalender werden in einem einstellbaren Intervall heruntergeladen. Der Zeitplan bestehender Instanzen wird beim ersten Start automatisch umgestellt\nNeu: `control.refresh` zum sofortigen Einlesen der Kalender und `info.connection`\nZustände werden nur noch geschrieben, wenn sich ihr Wert geändert hat\nDer erste Termin einer Serie wird immer angezeigt",
+        "ru": "Адаптер теперь работает постоянно: состояния меняются точно в начале и в конце события и в полночь\nКалендари загружаются с настраиваемым интервалом. Расписание существующих экземпляров преобразуется автоматически при первом запуске\nДобавлены `control.refresh` для немедленного чтения календарей и `info.connection`\nСостояния записываются, только если их значение изменилось\nПервая дата повторяющейся серии теперь показывается всегда",
+        "pt": "O adaptador funciona agora de forma permanente: os estados mudam exatamente no início e no fim de um evento e à meia-noite\nOs calendários são descarregados num intervalo configurável. O agendamento das instâncias existentes é convertido automaticamente no primeiro arranque\nAdicionados `control.refresh` para ler os calendários de imediato e `info.connection`\nOs estados só são escritos se o seu valor tiver mudado\nA primeira data de uma série recorrente é sempre mostrada",
+        "nl": "De adapter draait nu permanent: de statussen veranderen precies aan het begin en het einde van een afspraak en om middernacht\nDe agenda's worden met een instelbaar interval gedownload. Het schema van bestaande instanties wordt bij de eerste start automatisch omgezet\nToegevoegd: `control.refresh` om de agenda's direct in te lezen en `info.connection`\nStatussen worden alleen geschreven als hun waarde is gewijzigd\nDe eerste datum van een terugkerende reeks wordt altijd getoond",
+        "fr": "L'adaptateur fonctionne désormais en permanence : les états changent exactement au début et à la fin d'un événement et à minuit\nLes calendriers sont téléchargés selon un intervalle configurable. La planification des instances existantes est convertie automatiquement au premier démarrage\nAjout de `control.refresh` pour lire immédiatement les calendriers et de `info.connection`\nLes états ne sont écrits que si leur valeur a changé\nLa première date d'une série récurrente est toujours affichée",
+        "it": "L'adattatore ora funziona in modo permanente: gli stati cambiano esattamente all'inizio e alla fine di un evento e a mezzanotte\nI calendari vengono scaricati a un intervallo configurabile. La pianificazione delle istanze esistenti viene convertita automaticamente al primo avvio\nAggiunti `control.refresh` per leggere subito i calendari e `info.connection`\nGli stati vengono scritti solo se il loro valore è cambiato\nLa prima data di una serie ricorrente viene sempre mostrata",
+        "es": "El adaptador funciona ahora de forma permanente: los estados cambian exactamente al inicio y al final de un evento y a medianoche\nLos calendarios se descargan con un intervalo configurable. La programación de las instancias existentes se convierte automáticamente en el primer inicio\nSe añadieron `control.refresh` para leer los calendarios de inmediato e `info.connection`\nLos estados solo se escriben si su valor ha cambiado\nLa primera fecha de una serie recurrente se muestra siempre",
+        "pl": "Adapter działa teraz stale: stany zmieniają się dokładnie na początku i na końcu wydarzenia oraz o północy\nKalendarze są pobierane w konfigurowalnych odstępach czasu. Harmonogram istniejących instancji jest automatycznie przekształcany przy pierwszym uruchomieniu\nDodano `control.refresh` do natychmiastowego odczytu kalendarzy oraz `info.connection`\nStany są zapisywane tylko wtedy, gdy zmieniła się ich wartość\nPierwsza data serii cyklicznej jest zawsze wyświetlana",
+        "uk": "Адаптер тепер працює постійно: стани змінюються точно на початку та в кінці події й опівночі\nКалендарі завантажуються з налаштовуваним інтервалом. Розклад наявних екземплярів перетворюється автоматично під час першого запуску\nДодано `control.refresh` для негайного читання календарів та `info.connection`\nСтани записуються, лише якщо їхнє значення змінилося\nПерша дата повторюваної серії тепер показується завжди",
+        "zh-cn": "适配器现在持续运行：状态会在活动开始、结束以及午夜时准确更改\n日历按可配置的间隔下载。现有实例的计划会在首次启动时自动转换\n新增用于立即读取日历的 `control.refresh` 以及 `info.connection`\n仅在值发生变化时才写入状态\n始终显示重复系列的第一个日期"
+      },
       "1.23.0": {
         "en": "The adapter was converted to TypeScript and can only be installed from npm, no longer directly from GitHub\nFixed the number of days of long events, locations from Outlook in data.text and changed dates of a series\nUser events with \"ical\" in the name are no longer created again with every start",
         "de": "Der Adapter wurde auf TypeScript umgestellt und kann nur noch über npm und nicht mehr direkt von GitHub installiert werden\nAnzahl der Tage bei langen Terminen, Orte aus Outlook in data.text und geänderte Serientermine korrigiert\nBenutzerereignisse mit \"ical\" im Namen werden nicht mehr bei jedem Start neu angelegt",
@@ -80,19 +93,6 @@
         "pl": "Aktualizuj node-ical od 0.26.1 do 0.27.1",
         "uk": "Update node-ical від 0.26.1 до 0.27.1",
         "zh-cn": "将节点从0.26.1更新到0.27.1"
-      },
-      "1.20.1": {
-        "en": "Update node-ical from 0.26.0 to 0.26.1\nAdapter requires node.js >= 22 now",
-        "de": "Aktualisieren von 0.26.0 bis 0.26.1\nAdapter benötigt node.js >= 22 jetzt",
-        "ru": "Обновление node-ical от 0.26.0 до 0.26.1\nАдаптер требует node.js >= 22 сейчас",
-        "pt": "Atualizar o nó-ical de 0.26.0 a 0.26.1\nAdaptador requer nod.js >= 22 agora",
-        "nl": "Bijwerken node-ical van 0,26,0 tot 0,26,1\nVoor de adapter zijn node.js < 22 nu nodig",
-        "fr": "Mettre à jour le nœud de 0.26 à 0.26.1\nAdaptateur nécessite node.js >= 22 maintenant",
-        "it": "Nodo di aggiornamento da 0.26.0 a 0.26.1\nAdattatore richiede node.js >= 22 ora",
-        "es": "Actualizar nodo-ical de 0.26.0 a 0.26.1\nAdaptador requiere node.js ю= 22 ahora",
-        "pl": "Aktualizuj nozdrza od 0.26.0 do 0.26.1\nAdapter wymaga node.js > = 22",
-        "uk": "Update node-ical від 0.26.0 до 0.26.1\nАдаптер вимагає node.js >= 22 тепер",
-        "zh-cn": "将节点从0.2.6.0更新为0.26.1\n适配器需要节点.js 现在22"
       }
     },
     "titleLang": {
