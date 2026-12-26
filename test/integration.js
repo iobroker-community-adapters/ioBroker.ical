@@ -1,10 +1,8 @@
 'use strict';
 
+const assert = require('node:assert/strict');
 const path = require('node:path');
 const { tests, IntegrationTestHarness } = require('@iobroker/testing');
-const chai = require('chai');
-chai.use(require('chai-string'));
-const expect = chai.expect;
 
 const setupIcsToday = require(__dirname + '/lib/setupIcsToday');
 const setupIcsEvent = require(__dirname + '/lib/setupIcsEvent');
@@ -65,7 +63,7 @@ tests.integration(path.join(__dirname, '..'), {
                     * SameDay
                 */
                 const stateDataCount = await harness.states.getStateAsync(`${harness.adapterName}.0.data.count`);
-                expect(stateDataCount.val).to.be.equal(5);
+                assert.equal(stateDataCount.val, 5);
 
                 /*
                     * TestEvent
@@ -77,83 +75,83 @@ tests.integration(path.join(__dirname, '..'), {
                     * OverEvent
                 */
                 const stateDataCountTomorrow = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countTomorrow`);
-                expect(stateDataCountTomorrow.val).to.be.equal(7);
+                assert.equal(stateDataCountTomorrow.val, 7);
 
             });
 
             it('Check data table', async function () {
 
                 const stateVacationEventToday = await harness.states.getStateAsync(`${harness.adapterName}.0.events.0.today.Vacation`);
-                expect(stateVacationEventToday.val).to.be.true;
+                assert.equal(stateVacationEventToday.val, true);
 
                 const stateMyEventToday = await harness.states.getStateAsync(`${harness.adapterName}.0.events.0.today.MyEvent`);
-                expect(stateMyEventToday.val).to.be.true;
+                assert.equal(stateMyEventToday.val, true);
 
                 const stateTestEventToday = await harness.states.getStateAsync(`${harness.adapterName}.0.events.0.today.TestEvent`);
-                expect(stateTestEventToday.val).to.be.true;
+                assert.equal(stateTestEventToday.val, true);
 
                 const stateInDayEventToday = await harness.states.getStateAsync(`${harness.adapterName}.0.events.0.today.InDayEvent`);
-                expect(stateInDayEventToday.val).to.be.false;
+                assert.equal(stateInDayEventToday.val, false);
 
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const dataTableObj = JSON.parse(stateDataTable.val);
 
-                expect(dataTableObj[0].event).to.be.equal('TestEvent');
-                expect(dataTableObj[0]._section).to.be.equal('TestEvent');
-                expect(dataTableObj[0].date).to.startsWith('&#8594; ');
-                expect(dataTableObj[0].date).to.endsWith('. 02:00');
-                expect(dataTableObj[0]._allDay).to.be.false;
-                expect(dataTableObj[0].location).to.be.equal('Test-Location');
+                assert.equal(dataTableObj[0].event, 'TestEvent');
+                assert.equal(dataTableObj[0]._section, 'TestEvent');
+                assert.ok(dataTableObj[0].date.startsWith('&#8594; '), dataTableObj[0].date);
+                assert.ok(dataTableObj[0].date.endsWith('. 02:00'), dataTableObj[0].date);
+                assert.equal(dataTableObj[0]._allDay, false);
+                assert.equal(dataTableObj[0].location, 'Test-Location');
 
-                expect(dataTableObj[1].event).to.be.equal('Today Event');
-                expect(dataTableObj[1]._section).to.be.equal('Today Event');
-                expect(dataTableObj[1].date).to.not.have.string('&#8594; ');
-                expect(dataTableObj[1].date).to.endsWith('. 00:00');
-                expect(dataTableObj[1]._allDay).to.be.true;
+                assert.equal(dataTableObj[1].event, 'Today Event');
+                assert.equal(dataTableObj[1]._section, 'Today Event');
+                assert.ok(!dataTableObj[1].date.includes('&#8594; '));
+                assert.ok(dataTableObj[1].date.endsWith('. 00:00'), dataTableObj[1].date);
+                assert.equal(dataTableObj[1]._allDay, true);
 
-                expect(dataTableObj[2].event).to.be.equal('MyEvent BlaEvent');
-                expect(dataTableObj[2]._section).to.be.equal('MyEvent BlaEvent');
-                expect(dataTableObj[2].date).to.startsWith('&#8594; ');
-                expect(dataTableObj[2].date).to.endsWith('. 00:00');
-                expect(dataTableObj[2]._allDay).to.be.true;
+                assert.equal(dataTableObj[2].event, 'MyEvent BlaEvent');
+                assert.equal(dataTableObj[2]._section, 'MyEvent BlaEvent');
+                assert.ok(dataTableObj[2].date.startsWith('&#8594; '), dataTableObj[2].date);
+                assert.ok(dataTableObj[2].date.endsWith('. 00:00'), dataTableObj[2].date);
+                assert.equal(dataTableObj[2]._allDay, true);
 
-                expect(dataTableObj[3].event).to.be.equal('FulldayWithSameDate');
-                expect(dataTableObj[3]._section).to.be.equal('FulldayWithSameDate');
-                expect(dataTableObj[3].date).to.endsWith('. 00:00');
-                expect(dataTableObj[3]._allDay).to.be.true;
+                assert.equal(dataTableObj[3].event, 'FulldayWithSameDate');
+                assert.equal(dataTableObj[3]._section, 'FulldayWithSameDate');
+                assert.ok(dataTableObj[3].date.endsWith('. 00:00'), dataTableObj[3].date);
+                assert.equal(dataTableObj[3]._allDay, true);
 
-                expect(dataTableObj[4].event).to.be.equal('SameDay');
-                expect(dataTableObj[4]._section).to.be.equal('SameDay');
-                expect(dataTableObj[4].date).to.endsWith('59');
-                // expect(dataTableObj[4].date).to.endsWith('. 23:58-23:59'); TZ Conversion, TODO
-                expect(dataTableObj[4]._allDay).to.be.false;
+                assert.equal(dataTableObj[4].event, 'SameDay');
+                assert.equal(dataTableObj[4]._section, 'SameDay');
+                assert.ok(dataTableObj[4].date.endsWith('59'), dataTableObj[4].date);
+                // assert.ok(dataTableObj[4].date.endsWith('. 23:58-23:59'), dataTableObj[4].date); TZ Conversion, TODO
+                assert.equal(dataTableObj[4]._allDay, false);
 
-                expect(dataTableObj[5].event).to.be.equal('MorgenVoll');
-                expect(dataTableObj[5]._section).to.be.equal('MorgenVoll');
-                expect(dataTableObj[5].date).to.endsWith('. 00:00-00:00');
-                expect(dataTableObj[5]._allDay).to.be.true;
+                assert.equal(dataTableObj[5].event, 'MorgenVoll');
+                assert.equal(dataTableObj[5]._section, 'MorgenVoll');
+                assert.ok(dataTableObj[5].date.endsWith('. 00:00-00:00'), dataTableObj[5].date);
+                assert.equal(dataTableObj[5]._allDay, true);
 
-                expect(dataTableObj[6].event).to.be.equal('Reminder');
-                expect(dataTableObj[6]._section).to.be.equal('Reminder');
-                expect(dataTableObj[6].date).to.endsWith('. 10:00');
-                expect(dataTableObj[6]._allDay).to.be.false;
+                assert.equal(dataTableObj[6].event, 'Reminder');
+                assert.equal(dataTableObj[6]._section, 'Reminder');
+                assert.ok(dataTableObj[6].date.endsWith('. 10:00'), dataTableObj[6].date);
+                assert.equal(dataTableObj[6]._allDay, false);
 
-                expect(dataTableObj[7].event).to.be.equal('InDay2');
-                expect(dataTableObj[7]._section).to.be.equal('InDay2');
-                expect(dataTableObj[7].date).to.endsWith('. 18:00-20:00');
-                expect(dataTableObj[7]._allDay).to.be.false;
+                assert.equal(dataTableObj[7].event, 'InDay2');
+                assert.equal(dataTableObj[7]._section, 'InDay2');
+                assert.ok(dataTableObj[7].date.endsWith('. 18:00-20:00'), dataTableObj[7].date);
+                assert.equal(dataTableObj[7]._allDay, false);
 
-                expect(dataTableObj[8].event).to.be.equal('TestUserEvent1');
-                expect(dataTableObj[8]._section).to.be.equal('TestUserEvent1');
-                expect(dataTableObj[8].date).to.endsWith(':30');
-                //expect(dataTableObj[8].date).to.endsWith('. 19:30-20:30'); TZ Conversion, TODO
-                expect(dataTableObj[8]._allDay).to.be.false;
+                assert.equal(dataTableObj[8].event, 'TestUserEvent1');
+                assert.equal(dataTableObj[8]._section, 'TestUserEvent1');
+                assert.ok(dataTableObj[8].date.endsWith(':30'), dataTableObj[8].date);
+                //assert.ok(dataTableObj[8].date.endsWith('. 19:30-20:30'), dataTableObj[8].date); TZ Conversion, TODO
+                assert.equal(dataTableObj[8]._allDay, false);
 
-                expect(dataTableObj[9].event).to.be.equal('OverEvent');
-                expect(dataTableObj[9]._section).to.be.equal('OverEvent');
-                expect(dataTableObj[9].date).to.endsWith('. 22:00-02:00');
-                expect(dataTableObj[9].date).to.not.have.string('+1');
-                expect(dataTableObj[9]._allDay).to.be.false;
+                assert.equal(dataTableObj[9].event, 'OverEvent');
+                assert.equal(dataTableObj[9]._section, 'OverEvent');
+                assert.ok(dataTableObj[9].date.endsWith('. 22:00-02:00'), dataTableObj[9].date);
+                assert.ok(!dataTableObj[9].date.includes('+1'));
+                assert.equal(dataTableObj[9]._allDay, false);
 
             });
         });
@@ -177,10 +175,10 @@ tests.integration(path.join(__dirname, '..'), {
             it('Check event count', async function () {
 
                 const stateDataCount = await harness.states.getStateAsync(`${harness.adapterName}.0.data.count`);
-                expect(stateDataCount.val).to.be.equal(3);
+                assert.equal(stateDataCount.val, 3);
 
                 const stateDataCountTomorrow = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countTomorrow`);
-                expect(stateDataCountTomorrow.val).to.be.equal(1);
+                assert.equal(stateDataCountTomorrow.val, 1);
 
             });
 
@@ -226,11 +224,11 @@ tests.integration(path.join(__dirname, '..'), {
                 it(`Checking event "${event.name}"`, function (done) {
 
                     harness.states.getState(event.name, function (err, state) {
-                        expect(err).to.be.not.ok;
+                        assert.ok(!err);
                         if (event.value === undefined) {
-                            expect(state).to.be.null;
+                            assert.equal(state, null);
                         } else {
-                            expect(state.val).to.be.equals(event.value);
+                            assert.equal(state.val, event.value);
                         }
 
                         done();
@@ -259,10 +257,10 @@ tests.integration(path.join(__dirname, '..'), {
             it('Check event count', async function () {
 
                 const stateDataCount = await harness.states.getStateAsync(`${harness.adapterName}.0.data.count`);
-                expect(stateDataCount.val).to.be.equal(0);
+                assert.equal(stateDataCount.val, 0);
 
                 const stateDataCountTomorrow = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countTomorrow`);
-                expect(stateDataCountTomorrow.val).to.be.equal(1);
+                assert.equal(stateDataCountTomorrow.val, 1);
 
             });
 
@@ -271,9 +269,9 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const dataTableObj = JSON.parse(stateDataTable.val);
 
-                expect(dataTableObj[0].event).to.be.equal('Test-Filter-Summary-4');
-                expect(dataTableObj[0]._section).to.be.equal('Test-Filter-Description-4');
-                expect(dataTableObj[0].location).to.be.equal('Test-Filter-Location-4');
+                assert.equal(dataTableObj[0].event, 'Test-Filter-Summary-4');
+                assert.equal(dataTableObj[0]._section, 'Test-Filter-Description-4');
+                assert.equal(dataTableObj[0].location, 'Test-Filter-Location-4');
 
             });
         });
@@ -297,10 +295,10 @@ tests.integration(path.join(__dirname, '..'), {
             it('Check event count', async function () {
 
                 const stateDataCount = await harness.states.getStateAsync(`${harness.adapterName}.0.data.count`);
-                expect(stateDataCount.val).to.be.equal(0);
+                assert.equal(stateDataCount.val, 0);
 
                 const stateDataCountTomorrow = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countTomorrow`);
-                expect(stateDataCountTomorrow.val).to.be.equal(1);
+                assert.equal(stateDataCountTomorrow.val, 1);
 
             });
 
@@ -309,9 +307,9 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const dataTableObj = JSON.parse(stateDataTable.val);
 
-                expect(dataTableObj[0].event).to.be.equal('Test-Filter-Summary-4');
-                expect(dataTableObj[0]._section).to.be.equal('Test-Filter-Description-4');
-                expect(dataTableObj[0].location).to.be.equal('Test-Filter-Location-4');
+                assert.equal(dataTableObj[0].event, 'Test-Filter-Summary-4');
+                assert.equal(dataTableObj[0]._section, 'Test-Filter-Description-4');
+                assert.equal(dataTableObj[0].location, 'Test-Filter-Location-4');
 
             });
         });
@@ -335,10 +333,10 @@ tests.integration(path.join(__dirname, '..'), {
             it('Check event count', async function () {
 
                 const stateDataCount = await harness.states.getStateAsync(`${harness.adapterName}.0.data.count`);
-                expect(stateDataCount.val).to.be.equal(4);
+                assert.equal(stateDataCount.val, 4);
 
                 const stateDataCountTomorrow = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countTomorrow`);
-                expect(stateDataCountTomorrow.val).to.be.equal(7);
+                assert.equal(stateDataCountTomorrow.val, 7);
 
             });
 
@@ -347,53 +345,53 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const dataTableObj = JSON.parse(stateDataTable.val);
 
-                expect(dataTableObj[0].date.substr(0, 8)).to.be.equal('&#8594; ');
-                expect(dataTableObj[0].date).to.not.have.string('. 00:00');
-                expect(dataTableObj[0].event).to.be.equal('TestEvent');
-                expect(dataTableObj[0]._section).to.be.equal('TestEvent');
-                expect(dataTableObj[0]._allDay).to.be.true;
+                assert.equal(dataTableObj[0].date.substr(0, 8), '&#8594; ');
+                assert.ok(!dataTableObj[0].date.includes('. 00:00'));
+                assert.equal(dataTableObj[0].event, 'TestEvent');
+                assert.equal(dataTableObj[0]._section, 'TestEvent');
+                assert.equal(dataTableObj[0]._allDay, true);
 
-                expect(dataTableObj[1].date).to.not.have.string('. 00:00', '&#8594; ');
-                expect(dataTableObj[1].date.indexOf('. 00:00')).to.be.equal(-1);
-                expect(dataTableObj[1].event).to.be.equal('Today Event');
-                expect(dataTableObj[1]._section).to.be.equal('Today Event');
-                expect(dataTableObj[1]._allDay).to.be.true;
+                assert.ok(!dataTableObj[1].date.includes('. 00:00'));
+                assert.equal(dataTableObj[1].date.indexOf('. 00:00'), -1);
+                assert.equal(dataTableObj[1].event, 'Today Event');
+                assert.equal(dataTableObj[1]._section, 'Today Event');
+                assert.equal(dataTableObj[1]._allDay, true);
 
-                expect(dataTableObj[2].date.substr(0, 8)).to.be.equal('&#8594; ');
-                expect(dataTableObj[2].date).to.not.have.string('. 00:00');
-                expect(dataTableObj[2].event).to.be.equal('MyEvent BlaEvent');
-                expect(dataTableObj[2]._section).to.be.equal('MyEvent BlaEvent');
-                expect(dataTableObj[2]._allDay).to.be.true;
+                assert.equal(dataTableObj[2].date.substr(0, 8), '&#8594; ');
+                assert.ok(!dataTableObj[2].date.includes('. 00:00'));
+                assert.equal(dataTableObj[2].event, 'MyEvent BlaEvent');
+                assert.equal(dataTableObj[2]._section, 'MyEvent BlaEvent');
+                assert.equal(dataTableObj[2]._allDay, true);
 
-                expect(dataTableObj[3].date).to.not.have.string('. 23:58-23:59');
-                expect(dataTableObj[3].event).to.be.equal('SameDay');
-                expect(dataTableObj[3]._section).to.be.equal('SameDay');
-                expect(dataTableObj[3]._allDay).to.be.true;
+                assert.ok(!dataTableObj[3].date.includes('. 23:58-23:59'));
+                assert.equal(dataTableObj[3].event, 'SameDay');
+                assert.equal(dataTableObj[3]._section, 'SameDay');
+                assert.equal(dataTableObj[3]._allDay, true);
 
-                expect(dataTableObj[4].date).to.not.have.string('. 22:00-02:00+1');
-                expect(dataTableObj[4].event).to.be.equal('OverEvent');
-                expect(dataTableObj[4]._section).to.be.equal('OverEvent');
-                expect(dataTableObj[4]._allDay).to.be.true;
+                assert.ok(!dataTableObj[4].date.includes('. 22:00-02:00+1'));
+                assert.equal(dataTableObj[4].event, 'OverEvent');
+                assert.equal(dataTableObj[4]._section, 'OverEvent');
+                assert.equal(dataTableObj[4]._allDay, true);
 
-                expect(dataTableObj[5].date).to.not.have.string('. 00:00');
-                expect(dataTableObj[5].event).to.be.equal('MorgenVoll');
-                expect(dataTableObj[5]._section).to.be.equal('MorgenVoll');
-                expect(dataTableObj[5]._allDay).to.be.true;
+                assert.ok(!dataTableObj[5].date.includes('. 00:00'));
+                assert.equal(dataTableObj[5].event, 'MorgenVoll');
+                assert.equal(dataTableObj[5]._section, 'MorgenVoll');
+                assert.equal(dataTableObj[5]._allDay, true);
 
-                expect(dataTableObj[6].date).to.not.have.string('. 18:00-20:00');
-                expect(dataTableObj[6].event).to.be.equal('InDay2');
-                expect(dataTableObj[6]._section).to.be.equal('InDay2');
-                expect(dataTableObj[6]._allDay).to.be.true;
+                assert.ok(!dataTableObj[6].date.includes('. 18:00-20:00'));
+                assert.equal(dataTableObj[6].event, 'InDay2');
+                assert.equal(dataTableObj[6]._section, 'InDay2');
+                assert.equal(dataTableObj[6]._allDay, true);
 
-                expect(dataTableObj[7].date).to.not.have.string('. 10:00');
-                expect(dataTableObj[7].event).to.be.equal('Reminder');
-                expect(dataTableObj[7]._section).to.be.equal('Reminder');
-                expect(dataTableObj[7]._allDay).to.be.true;
+                assert.ok(!dataTableObj[7].date.includes('. 10:00'));
+                assert.equal(dataTableObj[7].event, 'Reminder');
+                assert.equal(dataTableObj[7]._section, 'Reminder');
+                assert.equal(dataTableObj[7]._allDay, true);
 
-                expect(dataTableObj[8].date).to.not.have.string('. 19:30-20:30');
-                expect(dataTableObj[8].event).to.be.equal('TestUserEvent1');
-                expect(dataTableObj[8]._section).to.be.equal('TestUserEvent1');
-                expect(dataTableObj[8]._allDay).to.be.true;
+                assert.ok(!dataTableObj[8].date.includes('. 19:30-20:30'));
+                assert.equal(dataTableObj[8].event, 'TestUserEvent1');
+                assert.equal(dataTableObj[8]._section, 'TestUserEvent1');
+                assert.equal(dataTableObj[8]._allDay, true);
 
             });
         });
@@ -419,8 +417,8 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const eventTable = JSON.parse(stateDataTable.val);
 
-                expect(eventTable).to.be.an('array');
-                expect(eventTable).to.have.lengthOf.at.least(25); // 364 days preview, every 2 weeks
+                assert.ok(Array.isArray(eventTable));
+                assert.ok(eventTable.length >= 25); // 364 days preview, every 2 weeks
 
             });
         });
@@ -452,18 +450,18 @@ tests.integration(path.join(__dirname, '..'), {
                 const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
                 const eventTable = JSON.parse(stateDataTable.val);
 
-                expect(eventTable).to.be.an('array');
-                expect(eventTable.map(entry => entry.event)).to.be.deep.equal([
+                assert.ok(Array.isArray(eventTable));
+                assert.deepEqual(eventTable.map(entry => entry.event), [
                     'PastFulldayEvent',
                     'PastTimedEvent',
                     'FutureTimedEvent',
                 ]);
 
-                expect(eventTable[1]._allDay).to.be.false;
-                expect(eventTable[1].date).to.endsWith('. 10:00-11:00');
+                assert.equal(eventTable[1]._allDay, false);
+                assert.ok(eventTable[1].date.endsWith('. 10:00-11:00'), eventTable[1].date);
 
                 const stateDataCountYesterday = await harness.states.getStateAsync(`${harness.adapterName}.0.data.countYesterday`);
-                expect(stateDataCountYesterday.val).to.be.equal(2);
+                assert.equal(stateDataCountYesterday.val, 2);
 
             });
         });

@@ -1,10 +1,11 @@
-'use strict';
+/** Time unit of the remaining time */
+export type TimeUnit = 'day' | 'hour' | 'minute';
 
 /**
  * Unit words per language. Most languages have [singular, plural].
  * Russian and Polish have [one, few, many] (e.g. 1 день, 2 дня, 5 дней).
  */
-const UNITS = {
+const UNITS: Record<string, Record<TimeUnit, string[]>> = {
     en: { day: ['day', 'days'], hour: ['hour', 'hours'], minute: ['minute', 'minutes'] },
     de: { day: ['Tag', 'Tage'], hour: ['Stunde', 'Stunden'], minute: ['Minute', 'Minuten'] },
     nl: { day: ['dag', 'dagen'], hour: ['uur', 'uren'], minute: ['minuut', 'minuten'] },
@@ -20,7 +21,7 @@ const UNITS = {
  * Sentence per language for "<count> <unit> remaining".
  * en, de, nl and ru keep the exact output of earlier versions (including the leading space).
  */
-const TEMPLATES = {
+const TEMPLATES: Record<string, (n: number, unit: string) => string> = {
     en: (n, unit) => ` ${n} ${unit} left`,
     de: (n, unit) => `Noch ${n} ${unit}`,
     nl: (n, unit) => `nog ${n} ${unit} over`,
@@ -35,12 +36,12 @@ const TEMPLATES = {
 /**
  * Pick the grammatically correct unit word for a count.
  *
- * @param {number} count number of days/hours/minutes
- * @param {string[]} forms [singular, plural] or [one, few, many]
- * @param {string} language language of the forms
- * @returns {string} unit word
+ * @param count number of days/hours/minutes
+ * @param forms [singular, plural] or [one, few, many]
+ * @param language language of the forms
+ * @returns unit word
  */
-function pickForm(count, forms, language) {
+function pickForm(count: number, forms: string[], language: string): string {
     const n = Math.abs(count);
     if (forms.length === 2) {
         return n === 1 ? forms[0] : forms[1];
@@ -61,14 +62,12 @@ function pickForm(count, forms, language) {
 /**
  * Text for the remaining time of an event that has already started, e.g. "Noch 3 Tage".
  *
- * @param {number} count number of units
- * @param {'day'|'hour'|'minute'} unit time unit
- * @param {string} language configured language, falls back to English
- * @returns {string} localized text
+ * @param count number of units
+ * @param unit time unit
+ * @param language configured language, falls back to English
+ * @returns localized text
  */
-function formatTimeLeft(count, unit, language) {
+export function formatTimeLeft(count: number, unit: TimeUnit, language: string): string {
     const lang = UNITS[language] ? language : 'en';
     return TEMPLATES[lang](count, pickForm(count, UNITS[lang][unit], lang));
 }
-
-module.exports = { formatTimeLeft };

@@ -33,6 +33,13 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (GermanBluefox) The adapter was converted to TypeScript. It must be built before it runs, so it can only be installed from npm and no longer directly from GitHub
+* (GermanBluefox) Events that last several days show the number of days (e.g. "+2") on the last days of a month too
+* (GermanBluefox) Locations from Outlook are shown in data.text as text and no longer as "[object Object]"
+* (GermanBluefox) A changed date of a recurring event is no longer mixed up with another changed date of the same series
+* (GermanBluefox) User events with "ical" in the name (e.g. "Medical check") are no longer created again with every start
+
 ### 1.22.1 (2026-12-26)
 * (Schimi1983) The start of a recurring series is available again in data.table (`_object.rrule.origOptions.dtstart`), it was missing since the update of node-ical (#869)
 * (Schimi1983) Fixed translations of the remaining time of running events: correct Russian plural forms, Italian/French/Spanish no longer use "left" as a direction, Portuguese texts added

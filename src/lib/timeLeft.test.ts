@@ -1,7 +1,5 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { formatTimeLeft } = require('../lib/timeLeft');
+import assert from 'node:assert/strict';
+import { formatTimeLeft } from './timeLeft';
 
 describe('timeLeft', () => {
     it('keeps the previous output for en, de and nl', () => {
