@@ -1,7 +1,5 @@
-'use strict';
-
-const assert = require('node:assert/strict');
-const { escapeHtml, safeCssColor } = require('../lib/htmlEscape');
+import assert from 'node:assert/strict';
+import { escapeHtml, safeCssColor } from './htmlEscape';
 
 describe('htmlEscape', () => {
     it('escapes markup in calendar texts', () => {

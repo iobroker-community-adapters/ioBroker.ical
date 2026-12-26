@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+
+import type { CalendarConfig } from './adapter-config';
+import { loadCalendar } from './loadCalendar';
+
+const ICS = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
+
+describe('loadCalendar', () => {
+    let server: Server;
+    let baseUrl: string;
+    let online: boolean;
+    let lastHeaders: Record<string, unknown>;
+    const warnings: string[] = [];
+    const ignore = (): void => {};
+
+    const adapter = {
+        namespace: 'ical.0',
+        config: { customUserAgentEnabled: true, customUserAgent: 'ical-test' },
+        log: { debug: ignore, info: ignore, warn: (text: string) => warnings.push(text), error: ignore },
+        setTimeout,
+        clearTimeout,
+        fileExistsAsync: (_namespace: string, name: string) => Promise.resolve(name === 'own.ics'),
+        readFileAsync: () => Promise.resolve({ file: Buffer.from(ICS) }),
+    } as unknown as ioBroker.Adapter;
+
+    const load = (url: string, options: Partial<CalendarConfig> = {}): Promise<string> =>
+        loadCalendar(adapter, { url, user: '', pass: '', sslignore: false, ...options } as CalendarConfig);
+
+    before(done => {
+        server = createServer((req, res) => {
+            lastHeaders = req.headers;
+            const path = req.url?.split('?')[0];
+            if (path === '/redirect') {
+                res.writeHead(302, { location: '/cal.ics' }).end();
+            } else if (path === '/loop') {
+                res.writeHead(302, { location: '/loop' }).end();
+            } else if (path === '/ftp') {
+                res.writeHead(302, { location: 'ftp://example.com/cal.ics' }).end();
+            } else if (path === '/login') {
+                res.end('<html>Login</html>');
+            } else if (path === '/cal.ics' && online) {
+                res.end(ICS);
+            } else {
+                res.writeHead(404).end();
+            }
+        }).listen(0, '127.0.0.1', () => {
+            baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+            done();
+        });
+    });
+
+    beforeEach(() => {
+        online = true;
+        warnings.length = 0;
+    });
+
+    after(done => {
+        server.closeAllConnections();
+        server.close(done);
+    });
+
+    for (const sslignore of [false, true]) {
+        describe(sslignore ? 'with ignored certificates' : 'with fetch', () => {
+            it('sends the credentials and follows redirects', async () => {
+                const url = `${baseUrl}/redirect?${randomUUID()}`;
+                assert.equal(await load(url, { sslignore, user: 'user', pass: 'pass' }), ICS);
+                assert.equal(lastHeaders.authorization, 'Basic dXNlcjpwYXNz');
+                assert.equal(lastHeaders['user-agent'], 'ical-test');
+            });
+
+            it('uses the last download if the server fails', async () => {
+                const url = `${baseUrl}/cal.ics?${randomUUID()}`;
+                await load(url, { sslignore });
+                online = false;
+                assert.equal(await load(url, { sslignore }), ICS);
+                assert.deepEqual(warnings, [`Error reading from URL "${url}": 404`]);
+            });
+
+            it('rejects HTML pages, endless and invalid redirects', async () => {
+                for (const path of ['login', 'loop', 'ftp']) {
+                    await assert.rejects(load(`${baseUrl}/${path}?${randomUUID()}`, { sslignore }), /Cannot read URL/);
+                }
+                assert.equal(warnings.length, 3);
+            });
+        });
+    }
+
+    it('rejects line breaks in the credentials', async () => {
+        await assert.rejects(load(`${baseUrl}/cal.ics`, { user: 'a\r\nb' }), /Invalid authentication credentials/);
+    });
+
+    it('reads files of the instance and reports missing files', async () => {
+        assert.equal(await load('own.ics'), ICS);
+        await assert.rejects(load('missing.ics'), /File does not exist/);
+    });
+});
