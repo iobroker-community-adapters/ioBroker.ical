@@ -419,7 +419,17 @@ tests.integration(path.join(__dirname, '..'), {
                 const eventTable = JSON.parse(stateDataTable.val);
 
                 assert.ok(Array.isArray(eventTable));
-                assert.ok(eventTable.length >= 25); // 364 days preview, every 2 weeks
+                assert.ok(eventTable.filter(entry => entry.event === 'everyTwoWeeks').length >= 25); // 364 days preview, every 2 weeks
+
+            });
+
+            it('Shows a date that was moved from yesterday to tomorrow', async function () {
+
+                const stateDataTable = await harness.states.getStateAsync(`${harness.adapterName}.0.data.table`);
+                const moved = JSON.parse(stateDataTable.val).filter(entry => entry.event === 'weekly moved');
+
+                assert.equal(moved.length, 1);
+                assert.ok(moved[0].date.endsWith('. 12:00-13:00'), moved[0].date);
 
             });
         });

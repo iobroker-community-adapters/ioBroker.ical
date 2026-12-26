@@ -55,6 +55,28 @@ module.exports.setup = function () {
     data += 'RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=WE\n';
     data += 'END:VEVENT\n';
 
+    // weekly event since 10 weeks, one date was moved from yesterday to tomorrow
+    const yesterday = DateTime.now().startOf('day').minus({ days: 1 });
+    const tomorrow = yesterday.plus({ days: 2 });
+    const first = yesterday.minus({ weeks: 10 });
+
+    data += 'BEGIN:VEVENT\n';
+    data += 'DTSTAMP:20231226T123142Z\n';
+    data += 'UID:5f0ce1a0-2f5e-4a53-9f5c-3a4b8f0f7a11\n';
+    data += 'DTSTART:' + first.toFormat('yyyyMMdd') + 'T100000\n';
+    data += 'DTEND:' + first.toFormat('yyyyMMdd') + 'T110000\n';
+    data += 'SUMMARY:weekly\n';
+    data += 'RRULE:FREQ=WEEKLY\n';
+    data += 'END:VEVENT\n';
+    data += 'BEGIN:VEVENT\n';
+    data += 'DTSTAMP:20231226T123142Z\n';
+    data += 'UID:5f0ce1a0-2f5e-4a53-9f5c-3a4b8f0f7a11\n';
+    data += 'RECURRENCE-ID:' + yesterday.toFormat('yyyyMMdd') + 'T100000\n';
+    data += 'DTSTART:' + tomorrow.toFormat('yyyyMMdd') + 'T120000\n';
+    data += 'DTEND:' + tomorrow.toFormat('yyyyMMdd') + 'T130000\n';
+    data += 'SUMMARY:weekly moved\n';
+    data += 'END:VEVENT\n';
+
     data += 'END:VCALENDAR\n';
 
     fs.writeFileSync(fileName, data);
