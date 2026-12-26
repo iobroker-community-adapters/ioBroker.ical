@@ -45,6 +45,20 @@ export function isRemoteUrl(urlOrFile: string): boolean {
 }
 
 /**
+ * Check if a text looks like a mistyped URL, e.g. "example.com/cal.ics", "https:/example.com" or "ttps//example.com".
+ *
+ * @param value configured URL or file name
+ */
+function isBrokenUrl(value: string): boolean {
+    if (/^[a-z]:[\\/]/i.test(value)) {
+        // Windows path like C:/calendar.ics
+        return false;
+    }
+    // "//" at the start or after the first word, or a server name (with "." or ":") before the first slash
+    return /^[^\\/]*\/\//.test(value) || /^[^\\/]*[^\\/.][.:][^\\/]*\//.test(value);
+}
+
+/**
  * Hide everything but the server of a calendar URL.
  *
  * Many calendars are shared with a secret link: Everyone who knows it can read the events.
@@ -54,8 +68,10 @@ export function isRemoteUrl(urlOrFile: string): boolean {
  * @returns URL without credentials, path and query or the unchanged file name
  */
 export function maskUrl(urlOrFile: string): string {
-    if (!/^[a-z][a-z\d+.-]*:\/\//i.test(urlOrFile.trim())) {
-        return urlOrFile;
+    const value = urlOrFile.trim();
+    if (!/^[a-z][a-z\d+.-]*:\/\//i.test(value)) {
+        // a mistyped URL is treated as file name, but it still contains the secret
+        return isBrokenUrl(value) ? '*** (invalid URL)' : urlOrFile;
     }
     try {
         const { protocol, host } = new URL(urlOrFile);

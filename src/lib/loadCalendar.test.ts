@@ -124,6 +124,7 @@ describe('loadCalendar', () => {
                     `http://user:${secret}@127.0.0.1:1/a b/${secret}`,
                     `http://127.0.0.1:x/${secret}`,
                     `feed://127.0.0.1/${secret}`,
+                    `example.com/${secret}/basic.ics`,
                 ]) {
                     await assert.rejects(load(url, { sslignore }), err => !!log(String(err)));
                 }

@@ -72,8 +72,33 @@ describe('calendarUtils', () => {
             assert.equal(maskUrl('https://exa mple.com/private-abc'), '*** (invalid URL)');
         });
 
+        it('hides mistyped URLs', () => {
+            for (const url of [
+                'example.com/private-abc/basic.ics',
+                'localhost:5232/private-abc',
+                '192.168.1.5/remote.php/private-abc',
+                'https:/example.com/private-abc',
+                'https:example.com/private-abc',
+                'ttps//example.com/private-abc',
+                '//example.com/private-abc',
+            ]) {
+                assert.equal(maskUrl(url), '*** (invalid URL)', url);
+            }
+        });
+
         it('keeps file names', () => {
-            for (const file of ['', 'holidays.ics', '/opt/iobroker/cal.ics', 'C:\\iobroker\\cal.ics']) {
+            for (const file of [
+                '',
+                'holidays.ics',
+                'data/cal.ics',
+                './data/cal.ics',
+                '../cal.ics',
+                '/opt/iobroker/cal.ics',
+                '/opt/my.data/cal.ics',
+                'C:\\iobroker\\cal.ics',
+                'C:/iobroker/cal.ics',
+                '\\\\nas\\share\\cal.ics',
+            ]) {
                 assert.equal(maskUrl(file), file);
             }
         });
