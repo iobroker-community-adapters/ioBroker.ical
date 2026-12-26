@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import type { CalendarConfig } from './adapter-config';
-import { loadCalendar } from './loadCalendar';
+import { loadCalendar, type LoadedCalendar } from './loadCalendar';
 
 const ICS = 'BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n';
 
@@ -13,6 +13,7 @@ describe('loadCalendar', () => {
     let baseUrl: string;
     let online: boolean;
     let lastHeaders: Record<string, unknown>;
+    let requested: () => void;
     const warnings: string[] = [];
     const ignore = (): void => {};
 
@@ -26,8 +27,14 @@ describe('loadCalendar', () => {
         readFileAsync: () => Promise.resolve({ file: Buffer.from(ICS) }),
     } as unknown as ioBroker.Adapter;
 
-    const load = (url: string, options: Partial<CalendarConfig> = {}): Promise<string> =>
-        loadCalendar(adapter, { url, user: '', pass: '', sslignore: false, ...options } as CalendarConfig);
+    const loadWithInfo = (
+        url: string,
+        options: Partial<CalendarConfig> = {},
+        signal = new AbortController().signal,
+    ): Promise<LoadedCalendar> =>
+        loadCalendar(adapter, { url, user: '', pass: '', sslignore: false, ...options } as CalendarConfig, signal);
+    const load = async (url: string, options?: Partial<CalendarConfig>): Promise<string> =>
+        (await loadWithInfo(url, options)).content;
 
     before(done => {
         server = createServer((req, res) => {
@@ -41,6 +48,8 @@ describe('loadCalendar', () => {
                 res.writeHead(302, { location: 'ftp://example.com/cal.ics' }).end();
             } else if (path === '/login') {
                 res.end('<html>Login</html>');
+            } else if (path === '/slow') {
+                requested();
             } else if (path === '/cal.ics' && online) {
                 res.end(ICS);
             } else {
@@ -73,10 +82,20 @@ describe('loadCalendar', () => {
 
             it('uses the last download if the server fails', async () => {
                 const url = `${baseUrl}/cal.ics?${randomUUID()}`;
-                await load(url, { sslignore });
+                assert.deepEqual(await loadWithInfo(url, { sslignore }), { content: ICS, isCached: false });
                 online = false;
-                assert.equal(await load(url, { sslignore }), ICS);
+                assert.deepEqual(await loadWithInfo(url, { sslignore }), { content: ICS, isCached: true });
                 assert.deepEqual(warnings, [`Error reading from URL "${url}": 404`]);
+            });
+
+            it('cancels the download without a warning if the adapter stops', async () => {
+                const controller = new AbortController();
+                const isRequested = new Promise<void>(resolve => (requested = resolve));
+                const result = assert.rejects(loadWithInfo(`${baseUrl}/slow`, { sslignore }, controller.signal));
+                await isRequested;
+                controller.abort(new Error('Adapter is stopping'));
+                await result;
+                assert.deepEqual(warnings, []);
             });
 
             it('rejects HTML pages, endless and invalid redirects', async () => {

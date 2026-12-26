@@ -16,6 +16,8 @@
     "Options": "Opções",
     "Padding date with '0'": "Datas com '0' à esquerda",
     "Past days": "Dias passados",
+    "Poll interval": "Intervalo de consulta",
+    "Poll interval help": "Com que frequência os calendários são descarregados. Os eventos mudam exatamente no início e no fim, independentemente deste valor.",
     "Preview days": "Antevisão Diária",
     "Replace dates with words": "Substitua datas por palavras",
     "Set Ack": "Definir confirmação",

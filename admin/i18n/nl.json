@@ -16,6 +16,8 @@
     "Options": "Opties",
     "Padding date with '0'": "Datum opvullen met '0'",
     "Past days": "Vorige dagen",
+    "Poll interval": "Ophaalinterval",
+    "Poll interval help": "Hoe vaak de agenda's worden gedownload. Gebeurtenissen schakelen precies bij het begin en einde, ongeacht deze waarde.",
     "Preview days": "Vooruitzicht",
     "Replace dates with words": "Vervang datum met woorden",
     "Set Ack": "Set Ack",

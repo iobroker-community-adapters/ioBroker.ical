@@ -16,6 +16,8 @@
     "Options": "Opcje",
     "Padding date with '0'": "Data wstawienia z \"0\"",
     "Past days": "Minione dni",
+    "Poll interval": "Interwał odpytywania",
+    "Poll interval help": "Jak często pobierane są kalendarze. Wydarzenia przełączają się dokładnie na początku i na końcu, niezależnie od tej wartości.",
     "Preview days": "Podgląd dni",
     "Replace dates with words": "Zastąp daty słowami",
     "Set Ack": "Ustaw Potwierdź",

@@ -138,8 +138,7 @@
       "type": "free"
     },
     "platform": "Javascript/Node.js",
-    "mode": "schedule",
-    "schedule": "0,30 * * * *",
+    "mode": "daemon",
     "loglevel": "info",
     "readme": "https://github.com/iobroker-community-adapters/ioBroker.ical/blob/master/README.md",
     "icon": "ical.png",
@@ -152,7 +151,6 @@
     "adminUI": {
       "config": "json"
     },
-    "allowInit": true,
     "nogit": true,
     "extIcon": "https://raw.githubusercontent.com/iobroker-community-adapters/ioBroker.ical/master/admin/ical.png",
     "type": "date-and-time",
@@ -176,6 +174,7 @@
     ]
   },
   "native": {
+    "pollInterval": 30,
     "daysPreview": 7,
     "daysPast": 0,
     "colorize": true,
@@ -239,6 +238,95 @@
           "zh-cn": "用户档案的储存"
         },
         "type": "meta.user"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Information",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Information",
+          "it": "Informazione",
+          "es": "Información",
+          "pl": "Informacja",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "All calendars could be read",
+          "de": "Alle Kalender konnten gelesen werden",
+          "ru": "Все календари прочитаны",
+          "pt": "Todos os calendários foram lidos",
+          "nl": "Alle agenda's konden worden gelezen",
+          "fr": "Tous les calendriers ont pu être lus",
+          "it": "Tutti i calendari sono stati letti",
+          "es": "Se han podido leer todos los calendarios",
+          "pl": "Wszystkie kalendarze zostały odczytane",
+          "uk": "Усі календарі прочитано",
+          "zh-cn": "所有日历均已读取"
+        },
+        "type": "boolean",
+        "role": "indicator.connected",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "control",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Control",
+          "de": "Steuerung",
+          "ru": "Управление",
+          "pt": "Controlo",
+          "nl": "Bediening",
+          "fr": "Commande",
+          "it": "Controllo",
+          "es": "Control",
+          "pl": "Sterowanie",
+          "uk": "Керування",
+          "zh-cn": "控制"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "control.refresh",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Read calendars now",
+          "de": "Kalender jetzt einlesen",
+          "ru": "Прочитать календари сейчас",
+          "pt": "Ler calendários agora",
+          "nl": "Agenda's nu inlezen",
+          "fr": "Lire les calendriers maintenant",
+          "it": "Leggi i calendari ora",
+          "es": "Leer los calendarios ahora",
+          "pl": "Odczytaj kalendarze teraz",
+          "uk": "Прочитати календарі зараз",
+          "zh-cn": "立即读取日历"
+        },
+        "type": "boolean",
+        "role": "button",
+        "read": false,
+        "write": true
       },
       "native": {}
     },
