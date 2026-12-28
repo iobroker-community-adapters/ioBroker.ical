@@ -431,6 +431,26 @@
       "native": {}
     },
     {
+      "_id": "data",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Events as table, text and number",
+          "de": "Ereignisse als Tabelle, Text und Anzahl",
+          "ru": "События в виде таблицы, текста и количества",
+          "pt": "Eventos como tabela, texto e número",
+          "nl": "Gebeurtenissen als tabel, tekst en aantal",
+          "fr": "Événements sous forme de tableau, texte et nombre",
+          "it": "Eventi come tabella, testo e numero",
+          "es": "Eventos como tabla, texto y número",
+          "pl": "Wydarzenia jako tabela, tekst i liczba",
+          "uk": "Події у вигляді таблиці, тексту та кількості",
+          "zh-cn": "以表格、文本和数量显示的活动"
+        }
+      },
+      "native": {}
+    },
+    {
       "_id": "data.count",
       "type": "state",
       "common": {

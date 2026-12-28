@@ -18,7 +18,7 @@ import { findChangedOccurrence, getChangedOccurrencesOutside, isExcludedDate } f
 import { DEFAULT_INTERVAL, getPollDelay, normalizeInterval, scheduleToInterval } from './lib/pollInterval';
 import { stringifyTable } from './lib/serializeTable';
 import type { CalendarEvent, Occurrence, TableEntry, UserEvent } from './lib/types';
-import { getEventStateId, removeNamespace } from './lib/userEvents';
+import { getDayChannel, getEventStateId, removeNamespace } from './lib/userEvents';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 /** Events are expanded for this number of days more than displayed, so they are known until the next download */
@@ -172,8 +172,17 @@ class Ical extends utils.Adapter {
 
         const existing = new Map(states.map(state => [removeNamespace(state._id, this.namespace), state]));
         const configured = this.config.events.flatMap(config =>
-            getUserEventsOfDays(config, days).map(event => ({ config, id: getEventStateId(event) })),
+            getUserEventsOfDays(config, days).map(event => ({ config, day: event.day, id: getEventStateId(event) })),
         );
+
+        // The channels of today are in io-package.json
+        const configuredDays = new Set(configured.filter(({ day }) => day > 0).map(({ day }) => day));
+        const existingDays = await this.getDaysWithChannel();
+        for (const day of configuredDays) {
+            if (!existingDays.includes(day)) {
+                await this.setObjectNotExistsAsync(`events.${day}`, getDayChannel(day));
+            }
+        }
 
         for (const { config, id } of configured) {
             const state = existing.get(id);
@@ -210,6 +219,11 @@ class Ical extends utils.Adapter {
                 await this.delStateAsync(id);
             }
         }
+        for (const day of existingDays) {
+            if (!configuredDays.has(day)) {
+                await this.delObjectAsync(`events.${day}`);
+            }
+        }
 
         // the order is important: the first days are processed first
         this.userEvents = this.config.events
@@ -217,6 +231,19 @@ class Ical extends utils.Adapter {
             .flatMap(config => getUserEventsOfDays(config, days))
             .sort((a, b) => a.day - b.day);
         await Promise.all(this.userEvents.map(event => this.initUserEvent(event)));
+    }
+
+    /** Get the next days that already have a channel for user events, 1 is tomorrow. */
+    private async getDaysWithChannel(): Promise<number[]> {
+        const prefix = `${this.namespace}.events.`;
+        const { rows } = await this.getObjectViewAsync('system', 'channel', {
+            startkey: prefix,
+            endkey: `${prefix}\u9999`,
+        });
+        return rows
+            .map(({ id }) => id.substring(prefix.length))
+            .filter(id => /^[1-9]\d*$/.test(id))
+            .map(Number);
     }
 
     /**
