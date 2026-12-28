@@ -500,6 +500,10 @@ tests.integration(path.join(__dirname, '..'), {
                 // The calendar cannot be read anymore
                 setupIcsDaemon.remove();
 
+                const written = [];
+                harness.on('stateChange', id => written.push(id));
+
+                const table = `${harness.adapterName}.0.data.table`;
                 const id = `${harness.adapterName}.0.events.0`;
                 assert.equal((await harness.states.getStateAsync(`${id}.now.DaemonEvent`)).val, false);
                 assert.equal((await harness.states.getStateAsync(`${id}.later.DaemonEvent`)).val, true);
@@ -514,7 +518,9 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.ok(ended.ts >= event.end && ended.ts - event.end <= 1500, `ended ${ended.ts - event.end} ms late`);
                 await waitForState(harness, `${id}.now.DaemonTrigger`, false, 2000);
                 // Not active anymore, so it is not displayed
-                await waitForState(harness, `${harness.adapterName}.0.data.table`, '[]', 2000);
+                await waitForState(harness, table, '[]', 2000);
+                // Other adapters read the events as soon as the table is written
+                assert.ok(written.lastIndexOf(table) > written.lastIndexOf(`${id}.now.DaemonEvent`));
                 assert.equal(harness.isAdapterRunning(), true);
             });
 
@@ -577,6 +583,8 @@ tests.integration(path.join(__dirname, '..'), {
                 });
                 await startAdapterAndWaitForData(harness);
                 assert.equal(requests, 1);
+                const table = `${harness.adapterName}.0.data.table`;
+                const { ts } = await harness.states.getStateAsync(table);
 
                 await harness.states.setStateAsync(refresh, { val: true, ack: false });
                 await waitFor(() => heldResponse, 'calendar is not read');
@@ -587,6 +595,10 @@ tests.integration(path.join(__dirname, '..'), {
 
                 heldResponse.end(calendar);
                 await waitFor(() => requests === 3, 'calendar is not read again');
+
+                // Other adapters use the timestamp to check if the data is up to date
+                await waitFor(async () => (await harness.states.getStateAsync(table)).ts > ts, 'table is not written');
+                assert.equal((await harness.states.getStateAsync(table)).val, '[]');
             });
         });
 

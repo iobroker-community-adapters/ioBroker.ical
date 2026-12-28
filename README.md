@@ -38,6 +38,8 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 -->
 
 ### **WORK IN PROGRESS**
+- (Schimi1983) `data.*` is written with every calculation again, because other adapters check the age of the data (#997)
+- (Schimi1983) `events.*` is set to `false` before `data.table` is written, so other adapters do not read an old value (#997)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 
