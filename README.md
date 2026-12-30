@@ -38,6 +38,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 -->
 
 ### **WORK IN PROGRESS**
+- (copilot) Adapter requires node.js >= 22.22.2 now
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 
