@@ -816,7 +816,7 @@ class Ical extends utils.Adapter {
         // The table is sorted by date
         const next = this.tableEntries.find(entry => entry._date > now);
         await this.setStateChangedAsync('data.next.title', next?.event ?? '', true);
-        await this.setStateChangedAsync('data.next.location', getText(next?.location), true);
+        await this.setStateChangedAsync('data.next.location', next?.location ?? '', true);
         await this.setStateChangedAsync('data.next.calendar', next?._calName ?? '', true);
         await this.setStateChangedAsync('data.next.end', next?._end.getTime() ?? null, true);
         await this.setStateChangedAsync('data.next.days', next ? getDaysUntil(next._date, now) : null, true);
