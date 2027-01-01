@@ -33,7 +33,7 @@ export interface TableEntry {
     /** End of the event */
     _end: Date;
     /** Description of the event */
-    _section: VEvent['description'];
+    _section: string | undefined;
     /** UID of the event */
     _IDID: string;
     /** True for a full day event */
@@ -43,7 +43,7 @@ export interface TableEntry {
     /** " rrule " for a recurring event, otherwise " " */
     _rule: string;
     /** Location of the event, can be empty */
-    location: NonNullable<VEvent['location']>;
+    location: string;
     /** Name of the calendar */
     _calName: string;
     /** Color of the calendar */

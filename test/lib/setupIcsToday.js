@@ -166,9 +166,10 @@ module.exports.setup = function () {
     data += 'DTSTAMP:20111213T124028Z\n';
     data += 'UID:2fb00ad3a214f7369e7a95f58@calendarlabs.com\n';
     data += 'CREATED:20111213T123901Z\n';
-    data += 'DESCRIPTION:TestEvent\n';
+    // Outlook sends texts with parameters
+    data += 'DESCRIPTION;LANGUAGE=de-DE:TestEvent\n';
     data += 'LAST-MODIFIED:20111213T123901Z\n';
-    data += 'LOCATION:Test-Location\n';
+    data += 'LOCATION;LANGUAGE=de-DE:Test-Location\n';
     data += 'SEQUENCE:0\n';
     data += 'STATUS:CONFIRMED\n';
     data += 'SUMMARY:TestEvent\n';
