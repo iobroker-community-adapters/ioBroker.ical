@@ -173,6 +173,11 @@ tests.integration(path.join(__dirname, '..'), {
 
                 // Left over from a configuration with more preview days
                 await harness.objects.setObjectAsync(`${harness.adapterName}.0.events.9`, { type: 'channel', common: { name: 'old' }, native: {} });
+                // Left over from an event that was deleted in the configuration
+                const old = `${harness.adapterName}.0.events.next.Old`;
+                await harness.objects.setObjectAsync(old, { type: 'channel', common: { name: 'old' }, native: {} });
+                await harness.objects.setObjectAsync(`${old}.start`, { type: 'state', common: { name: 'old', type: 'number', role: 'date.start', read: true, write: false }, native: {} });
+                await harness.states.setStateAsync(`${old}.start`, { val: 1, ack: true });
 
                 return startAdapterAndWaitForData(harness);
             });
@@ -188,6 +193,32 @@ tests.integration(path.join(__dirname, '..'), {
                     .filter(parent => parent.length >= prefix.length && !ids.includes(parent));
                 assert.deepEqual([...new Set(missing)], []);
                 assert.ok(!ids.includes(`${prefix}events.9`), 'channel without events was not removed');
+                assert.deepEqual(ids.filter(id => id.includes('.next.Old')), []);
+                assert.ok(!(await harness.states.getStateAsync(`${prefix}events.next.Old.start`)));
+            });
+
+            it('Writes the next event and the next date of every user event', async function () {
+                const getValue = async id => (await harness.states.getStateAsync(`${harness.adapterName}.0.${id}`)).val;
+                const table = JSON.parse(await getValue('data.table'));
+                const start = new Date(table.find(entry => entry.event === 'EventLater')._date).getTime();
+
+                assert.equal(await getValue('data.next.title'), 'EventLater');
+                assert.equal(await getValue('data.next.start'), start);
+                assert.ok(await getValue('data.next.end') > start);
+                assert.equal(await getValue('data.next.location'), '');
+                assert.equal(await getValue('data.next.calendar'), 'calendar-event');
+                assert.equal(await getValue('data.next.days'), 0);
+
+                assert.equal(await getValue('events.next.EventLater.start'), start);
+                assert.equal(await getValue('events.next.EventLater.days'), 0);
+                const day2 = table.find(entry => entry.event === 'EventNextDay2')._date;
+                assert.equal(await getValue('events.next.EventNextDay2.start'), new Date(day2).getTime());
+                assert.equal(await getValue('events.next.EventNextDay2.days'), 2);
+                // Already started, disabled and after the last preview day
+                for (const name of ['EventNow', 'EventDisabled', 'EventNextDay3']) {
+                    assert.equal(await getValue(`events.next.${name}.start`), null, name);
+                    assert.equal(await getValue(`events.next.${name}.days`), null, name);
+                }
             });
 
             it('Check event count', async function () {
@@ -525,10 +556,15 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.equal((await harness.states.getStateAsync(`${id}.later.DaemonEvent`)).val, true);
                 // Event without duration
                 assert.equal((await harness.states.getStateAsync(`${id}.now.DaemonTrigger`)).val, true);
+                const next = `${harness.adapterName}.0.data.next`;
+                assert.equal((await harness.states.getStateAsync(`${next}.title`)).val, 'DaemonEvent');
+                assert.equal((await harness.states.getStateAsync(`${next}.start`)).val, event.start);
 
                 const started = await waitForState(harness, `${id}.now.DaemonEvent`, true, 30000);
                 assert.ok(started.ts >= event.start && started.ts - event.start <= 1500, `started ${started.ts - event.start} ms late`);
                 await waitForState(harness, `${id}.later.DaemonEvent`, false, 2000);
+                await waitForState(harness, `${next}.start`, null, 2000);
+                assert.equal((await harness.states.getStateAsync(`${next}.title`)).val, '');
 
                 const ended = await waitForState(harness, `${id}.now.DaemonEvent`, false, 30000);
                 assert.ok(ended.ts >= event.end && ended.ts - event.end <= 1500, `ended ${ended.ts - event.end} ms late`);

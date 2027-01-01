@@ -105,6 +105,7 @@ Siehe [Mit Terminen schalten](#mit-terminen-schalten).
 | `data.text` | Liste der Termine als einfacher Text, eine Zeile je Termin mit Ort |
 | `data.table` | Liste der Termine als JSON für Tabellen-Widgets und Skripte |
 | `data.count`, `data.countTomorrow`, `data.countYesterday` | Anzahl der Termine von heute, morgen und gestern |
+| `data.next.*` | Der nächste Termin, siehe [Nächster Termin](#nächster-termin) |
 | `events.*` | Zustand der eingerichteten Ereignisse |
 | `info.connection` | `true`, wenn alle Kalender gelesen werden konnten |
 | `control.refresh` | Taste, um die Kalender sofort neu einzulesen |
@@ -121,15 +122,27 @@ Die wichtigsten Felder in `data.table`:
 | `_allDay` | `true` bei ganztägigen Terminen |
 | `_calName`, `_calColor` | Name und Farbe des Kalenders |
 
-Beispiel für den JavaScript-Adapter, das den nächsten Termin ausgibt:
+Beispiel für den JavaScript-Adapter, das alle Termine ausgibt:
 
 ```javascript
 const events = JSON.parse(getState('ical.0.data.table').val);
-const next = events.find(event => new Date(event._date) > new Date());
-if (next) {
-    log(`${next.event}, ${formatDate(new Date(next._date), 'DD.MM. hh:mm')}, Ort: ${next.location}`);
+for (const event of events) {
+    log(`${event.event}, ${formatDate(new Date(event._date), 'DD.MM. hh:mm')}, Ort: ${event.location}`);
 }
 ```
+
+### Nächster Termin
+Diese Datenpunkte enthalten immer den nächsten angezeigten Termin, der noch nicht begonnen hat:
+
+| Datenpunkt | Inhalt |
+|---|---|
+| `data.next.title` | Titel |
+| `data.next.start`, `data.next.end` | Beginn und Ende als Zeitstempel |
+| `data.next.location` | Ort |
+| `data.next.calendar` | Name des Kalenders |
+| `data.next.days` | Tage bis zum Beginn, `0` = heute |
+
+Bekannt sind nur Termine innerhalb der „Tagesvorschau“. Gibt es keinen weiteren Termin, sind die Texte leer und die Zahlen `null`.
 
 ## Mit Terminen schalten
 
@@ -144,6 +157,24 @@ Für jedes Ereignis gibt es diese Datenpunkte:
 | `events.0.today.Urlaub` | der Termin heute stattfindet und noch nicht vorbei ist. Ist „Vergangene Tage“ größer als 0, bleibt er bis Mitternacht `true` |
 | `events.1.Urlaub` | der Termin morgen stattfindet |
 | `events.2.Urlaub` und weitere | der Termin in 2 Tagen stattfindet, bis zum Ende der Tagesvorschau |
+
+Zwei weitere Datenpunkte zeigen den nächsten passenden Termin, der noch nicht begonnen hat, zum Beispiel um einen Raum rechtzeitig zu heizen:
+
+| Datenpunkt | Inhalt |
+|---|---|
+| `events.next.Urlaub.start` | Beginn des nächsten Termins als Zeitstempel |
+| `events.next.Urlaub.days` | Tage bis zum nächsten Termin, `0` = heute |
+
+Beide sind `null`, wenn es innerhalb der „Tagesvorschau“ keinen solchen Termin gibt. Beispiel für den JavaScript-Adapter, das die Heizung 2 Stunden vor dem Termin „Feier“ einschaltet:
+
+```javascript
+schedule('*/5 * * * *', () => {
+    const start = getState('ical.0.events.next.Feier.start').val;
+    if (start && start - Date.now() < 2 * 60 * 60 * 1000) {
+        setState('0_userdata.0.heizung', true);
+    }
+});
+```
 
 Leerzeichen und einige Sonderzeichen im Namen fallen im Datenpunkt weg.
 
