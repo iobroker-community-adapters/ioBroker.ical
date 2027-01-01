@@ -624,7 +624,7 @@ class Ical extends utils.Adapter {
         }
 
         if (context.filter) {
-            const content = `SUMMARY:${summary}\nDESCRIPTION:${getText(event.description)}\nLOCATION:${getText(event.location || '')}`;
+            const content = `SUMMARY:${summary}\nDESCRIPTION:${getText(event.description)}\nLOCATION:${getText(event.location)}`;
             // a filter with the flag "g" remembers the last position
             context.filter.lastIndex = 0;
             if (context.filter.test(content)) {
@@ -688,12 +688,12 @@ class Ical extends utils.Adapter {
             _date: new Date(start.getTime()),
             // additional fields for iobroker.occ
             _end: new Date(end.getTime()),
-            _section: event.description,
+            _section: event.description && getText(event.description),
             _IDID: event.uid,
             _allDay: fullDay,
             _private: event.class === 'PRIVATE',
             _rule: rule,
-            location: event.location || '',
+            location: getText(event.location),
             _calName: calendarName,
             _calColor: this.config.calendars.find(calendar => calendar.name === calendarName)?.color,
             _object: event,

@@ -1,6 +1,5 @@
 import { startOfDay } from './dateUtils';
 import { formatDate } from './formatDate';
-import { getText } from './getText';
 import { escapeHtml, safeCssColor } from './htmlEscape';
 import type { AdapterContext, TableEntry } from './types';
 
@@ -113,7 +112,7 @@ export function formatTextList(adapter: AdapterContext, entries: TableEntry[]): 
     return entries
         .map(entry => {
             const date = formatDate(adapter, entry._date, entry._end, entry._allDay);
-            return `${date.text} ${entry.event} ${getText(entry.location)}`;
+            return `${date.text} ${entry.event} ${entry.location}`;
         })
         .join('\n');
 }
