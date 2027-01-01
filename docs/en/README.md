@@ -62,8 +62,6 @@ Instead of an address you can enter the full path of an `.ics` file, for example
 | Poll interval | How often the calendars are downloaded, see [When are the calendars read?](#when-are-the-calendars-read) |
 | Preview days | Events are shown and evaluated this number of days in advance. `0` = only today |
 | Past days | Past events stay visible for this number of days. `0` = an event disappears as soon as it is over |
-| Ignore case for event-search | "vacation" also finds "Vacation" |
-| Exact Match for event-search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
 
 ### HTML settings
 These settings define how the events look like in `data.html`, `data.text` and in the field `date` of `data.table`.
@@ -153,12 +151,19 @@ An event with the same start and end can be used as a trigger: `now` is `true` f
 |---|---|
 | Name | Text to search for in the title |
 | Active | Only active events are evaluated |
-| Set ID | Optional: one of your own states that is written when the event starts and ends |
-| ON, OFF | Values that are written to this state at the start and at the end, for example `true` and `false` or `21` and `18`. Please fill in both |
-| Set Ack | Off: the value is a command and switches a lamp, for example. On: the value is only stored as status |
-| Display | Off: the event is only evaluated and not part of the lists |
+| State to switch | Optional: one of your own states that is written when the event starts and ends |
+| Value at start, Value at end | Values that are written to this state at the start and at the end, for example `true` and `false` or `21` and `18`. Please fill in both |
+| Only set as status (ack) | Off: the value is a command and switches a lamp, for example. On: the value is only stored as status |
+| Show in lists | Off: the event is only evaluated and not part of the lists |
 
-**Example:** The heating should be set to 17 °C during the vacation and to 21 °C afterwards. Name `Vacation`, Active on, select the target temperature in "Set ID", ON `17`, OFF `21`, Set Ack off.
+There are two settings for the search below the table:
+
+| Setting | Meaning |
+|---|---|
+| Ignore case for event-search | "vacation" also finds "Vacation" |
+| Exact Match for event-search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
+
+**Example:** The heating should be set to 17 °C during the vacation and to 21 °C afterwards. Name `Vacation`, Active on, select the target temperature in "State to switch", Value at start `17`, Value at end `21`, "Only set as status (ack)" off.
 
 ## When are the calendars read?
 The adapter runs permanently. It downloads the calendars after its start and then in the configured **poll interval** (5 to 1440 minutes, 30 by default). There are no fixed times, and a small random delay is added. So not all installations ask the calendar servers at the same time. If a calendar cannot be read, the adapter uses the last known events and tries again after about 30 minutes at the latest.
@@ -221,5 +226,5 @@ Example: the date of the events of today in blue instead of red, the titles of t
 - **Error 401 in the log:** The user name or the password is wrong.
 - **Error 404 in the log:** The address is not valid anymore, for example because it was reset.
 - **All times are wrong by one or two hours:** Check the time zone of the computer that runs ioBroker. With Docker, set the variable `TZ`, for example to `Europe/Berlin`.
-- **An event is missing:** Is it within the preview days? Does the filter hide it? Does it belong to a configured event with "Display" disabled?
+- **An event is missing:** Is it within the preview days? Does the filter hide it? Does it belong to a configured event with "Show in lists" disabled?
 - **A changed event does not appear:** Use `control.refresh` to read the calendars again. Some providers deliver changes with a delay.

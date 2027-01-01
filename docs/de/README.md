@@ -62,8 +62,6 @@ Statt einer Adresse geht auch der vollständige Pfad einer `.ics`-Datei, zum Bei
 | Abrufintervall | So oft werden die Kalender heruntergeladen, siehe [Wann werden die Kalender gelesen?](#wann-werden-die-kalender-gelesen) |
 | Tagesvorschau | So viele Tage im Voraus werden Termine angezeigt und ausgewertet. `0` = nur heute |
 | Vergangene Tage | So viele Tage bleiben vergangene Termine sichtbar. `0` = ein Termin verschwindet, sobald er vorbei ist |
-| Groß-/Kleinschreibung bei Ereignis-Suche ignorieren | „urlaub“ findet auch „Urlaub“ |
-| Exakte Übereinstimmung für die Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
 
 ### HTML Einstellungen
 Hier wird festgelegt, wie die Termine in `data.html`, `data.text` und im Feld `date` von `data.table` aussehen.
@@ -153,12 +151,19 @@ Ein Termin mit gleichem Beginn und Ende eignet sich als Auslöser: `now` ist dan
 |---|---|
 | Name | Text, der im Titel gesucht wird |
 | Aktiv | Nur aktive Ereignisse werden ausgewertet |
-| Set ID | Optional: ein eigener Datenpunkt, der zu Beginn und Ende des Termins geschrieben wird |
-| EIN, AUS | Werte, die zu Beginn und am Ende in diesen Datenpunkt geschrieben werden, zum Beispiel `true` und `false` oder `21` und `18`. Bitte beide ausfüllen |
-| Set Ack | Aus: Der Wert ist ein Befehl und schaltet zum Beispiel eine Lampe. Ein: Der Wert wird nur als Status eingetragen |
-| Anzeigen | Aus: Der Termin wird nur ausgewertet und erscheint nicht in den Listen |
+| Datenpunkt schalten | Optional: ein eigener Datenpunkt, der zu Beginn und Ende des Termins geschrieben wird |
+| Wert bei Beginn, Wert am Ende | Werte, die zu Beginn und am Ende in diesen Datenpunkt geschrieben werden, zum Beispiel `true` und `false` oder `21` und `18`. Bitte beide ausfüllen |
+| Nur als Status setzen (ack) | Aus: Der Wert ist ein Befehl und schaltet zum Beispiel eine Lampe. Ein: Der Wert wird nur als Status eingetragen |
+| In Listen anzeigen | Aus: Der Termin wird nur ausgewertet und erscheint nicht in den Listen |
 
-**Beispiel:** Die Heizung soll im Urlaub auf 17 °C stehen und danach wieder auf 21 °C. Name `Urlaub`, Aktiv ein, bei „Set ID“ die Solltemperatur auswählen, EIN `17`, AUS `21`, Set Ack aus.
+Unter der Tabelle stehen zwei Einstellungen für die Suche:
+
+| Einstellung | Bedeutung |
+|---|---|
+| Groß-/Kleinschreibung bei Ereignis-Suche ignorieren | „urlaub“ findet auch „Urlaub“ |
+| Exakte Übereinstimmung für die Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
+
+**Beispiel:** Die Heizung soll im Urlaub auf 17 °C stehen und danach wieder auf 21 °C. Name `Urlaub`, Aktiv ein, bei „Datenpunkt schalten“ die Solltemperatur auswählen, Wert bei Beginn `17`, Wert am Ende `21`, „Nur als Status setzen (ack)“ aus.
 
 ## Wann werden die Kalender gelesen?
 Der Adapter läuft dauerhaft. Er lädt die Kalender nach dem Start und danach im eingestellten **Abrufintervall** (5 bis 1440 Minuten, Standard 30). Es gibt keine festen Uhrzeiten, und eine kleine zufällige Verzögerung kommt hinzu. So fragen nicht alle Installationen die Kalender-Server gleichzeitig ab. Kann ein Kalender nicht gelesen werden, nutzt der Adapter die zuletzt bekannten Termine und versucht es spätestens nach etwa 30 Minuten erneut.
@@ -221,5 +226,5 @@ Beispiel: Datum der heutigen Termine in Blau statt Rot, Titel der Termine aus de
 - **Fehler 401 im Log:** Benutzername oder Passwort stimmen nicht.
 - **Fehler 404 im Log:** Die Adresse stimmt nicht mehr, zum Beispiel weil sie beim Anbieter zurückgesetzt wurde.
 - **Die Uhrzeiten sind um ein oder zwei Stunden verschoben:** Die Zeitzone des Rechners prüfen, auf dem ioBroker läuft. Bei Docker die Variable `TZ` setzen, zum Beispiel `Europe/Berlin`.
-- **Ein Termin fehlt:** Liegt er innerhalb der Tagesvorschau? Blendet ihn der Filter aus? Passt er zu einem Ereignis, bei dem „Anzeigen“ ausgeschaltet ist?
+- **Ein Termin fehlt:** Liegt er innerhalb der Tagesvorschau? Blendet ihn der Filter aus? Passt er zu einem Ereignis, bei dem „In Listen anzeigen“ ausgeschaltet ist?
 - **Ein geänderter Termin erscheint nicht:** Mit `control.refresh` neu einlesen. Manche Anbieter liefern Änderungen erst nach einiger Zeit aus.

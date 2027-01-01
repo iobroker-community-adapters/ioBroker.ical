@@ -33,7 +33,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Preview days"
+                    "label": "Preview days",
+                    "help": "Preview days help"
                 },
                 "daysPast": {
                     "type": "number",
@@ -44,27 +45,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Past days"
-                },
-                "ignoreCaseInEventname": {
-                    "type": "checkbox",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4,
-                    "label": "Ignore case for event-search"
-                },
-                "exactMatchInEventname": {
-                    "type": "checkbox",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4,
-                    "label": "Exact Match for event-search"
+                    "label": "Past days",
+                    "help": "Past days help"
                 }
             }
         },
@@ -72,6 +54,15 @@
             "type": "panel",
             "label": "HTML settings",
             "items": {
+                "_htmlHelp": {
+                    "type": "staticText",
+                    "text": "HTML settings help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "language": {
                     "type": "select",
                     "xs": 12,
@@ -129,7 +120,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Use by full day"
+                    "label": "Use by full day",
+                    "help": "Use by full day help"
                 },
                 "defColor": {
                     "type": "color",
@@ -138,7 +130,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Default color for HTML"
+                    "label": "Default color for HTML",
+                    "tooltip": "Default color tooltip"
                 },
                 "dataPaddingWithZeros": {
                     "type": "checkbox",
@@ -148,7 +141,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Padding date with '0'"
+                    "label": "Padding date with '0'",
+                    "help": "Padding date help"
                 },
                 "replaceDates": {
                     "type": "checkbox",
@@ -157,9 +151,10 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Replace dates with words"
+                    "label": "Replace dates with words",
+                    "help": "Replace dates help"
                 },
-                "everyCalOneColor": {
+                "colorize": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
@@ -167,16 +162,19 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Every calendar has own color"
+                    "label": "Colorize HTML",
+                    "help": "Colorize HTML help"
                 },
-                "colorize": {
+                "everyCalOneColor": {
                     "type": "checkbox",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Colorize HTML"
+                    "label": "Every calendar has own color",
+                    "help": "Own color help",
+                    "disabled": "!data.colorize"
                 },
                 "forceFullday": {
                     "type": "checkbox",
@@ -186,7 +184,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Hide Start-End of events"
+                    "label": "Hide Start-End of events",
+                    "help": "Hide Start-End help"
                 },
                 "hideYear": {
                     "type": "checkbox",
@@ -195,7 +194,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Hide Year"
+                    "label": "Hide Year",
+                    "help": "Hide Year help"
                 },
                 "arrowAlreadyStarted": {
                     "type": "checkbox",
@@ -205,7 +205,9 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Add arrow for started events"
+                    "label": "Add arrow for started events",
+                    "help": "Add arrow help",
+                    "disabled": "!!data.replaceDates"
                 },
                 "addColorBox": {
                     "type": "checkbox",
@@ -214,7 +216,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Add event color if available"
+                    "label": "Add event color if available",
+                    "help": "Add event color help"
                 }
             }
         },
@@ -222,6 +225,15 @@
             "type": "panel",
             "label": "Calendars",
             "items": {
+                "_calendarsHelp": {
+                    "type": "staticText",
+                    "text": "Calendars help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "calendars": {
                     "type": "table",
                     "xs": 12,
@@ -235,64 +247,31 @@
                             "type": "text",
                             "attr": "name",
                             "width": "15%",
-                            "title": {
-                                "en": "Name",
-                                "de": "Name",
-                                "ru": "Имя",
-                                "pt": "Nome",
-                                "nl": "Naam",
-                                "fr": "Nom",
-                                "it": "Nome",
-                                "es": "Nombre",
-                                "pl": "Nazwa",
-                                "uk": "Ім'я",
-                                "zh-cn": "姓名"
-                            },
+                            "title": "Name",
                             "filter": true,
                             "sort": true,
-                            "default": "My Calendar"
+                            "default": "My Calendar",
+                            "tooltip": "Calendar name tooltip"
                         },
                         {
                             "type": "text",
                             "attr": "url",
                             "width": "20%",
-                            "title": {
-                                "en": "Calendar URL or file name",
-                                "de": "Kalender URL oder Dateiname",
-                                "ru": "Календарь URL или имя файла",
-                                "pt": "Calendário URL ou nome de arquivo",
-                                "nl": "Calendar URL of dossier naam",
-                                "fr": "URL de calendrier ou nom de fichier",
-                                "it": "URL del calendario o nome del file",
-                                "es": "Calendario URL o nombre de archivo",
-                                "pl": "Calendar URL lub nazwy plików",
-                                "uk": "URL-адреса календара або назва файлу",
-                                "zh-cn": "卡伦·URL或档案"
-                            },
+                            "title": "Calendar URL or file name",
                             "filter": false,
                             "sort": false,
-                            "default": ""
+                            "default": "",
+                            "tooltip": "Calendar URL tooltip"
                         },
                         {
                             "type": "text",
                             "attr": "user",
                             "width": "10%",
-                            "title": {
-                                "en": "User name",
-                                "de": "Benutzername",
-                                "ru": "Имя пользователя",
-                                "pt": "Nome do utilizador",
-                                "nl": "Noem",
-                                "fr": "Nom de l ' utilisateur",
-                                "it": "Nome utente",
-                                "es": "Nombre de usuario",
-                                "pl": "Imię User",
-                                "uk": "Ім'я користувача",
-                                "zh-cn": "使用名称"
-                            },
+                            "title": "User name",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": "",
+                            "tooltip": "Login tooltip"
                         },
                         {
                             "type": "password",
@@ -300,106 +279,52 @@
                             "visible": false,
                             "attr": "pass",
                             "width": "10%",
-                            "title": {
-                                "en": "Password",
-                                "de": "Passwort",
-                                "ru": "Пароль",
-                                "pt": "Senha",
-                                "nl": "Wachtwoord",
-                                "fr": "Mot de passe",
-                                "it": "Password",
-                                "es": "Contraseña",
-                                "pl": "Password",
-                                "uk": "Логін",
-                                "zh-cn": "护照"
-                            },
+                            "title": "Password",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": "",
+                            "tooltip": "Login tooltip"
                         },
                         {
                             "type": "checkbox",
                             "attr": "sslignore",
                             "width": "10%",
-                            "title": {
-                                "en": "Ignore SSL errors",
-                                "de": "SSL-Fehler ignorieren",
-                                "ru": "Игнорировать ошибки SSL",
-                                "pt": "Ignorar erros SSL",
-                                "nl": "Negeer SSL fouten",
-                                "fr": "Ignore les erreurs SSL",
-                                "it": "Ignora errori SSL",
-                                "es": "Ignorar errores SSL",
-                                "pl": "Ignore SSL error",
-                                "uk": "Ignore SSL помилки",
-                                "zh-cn": "Ignore SSL错误"
-                            },
+                            "title": "Ignore SSL errors",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": false,
+                            "tooltip": "Ignore SSL errors tooltip"
                         },
                         {
                             "type": "color",
                             "attr": "color",
                             "width": "10%",
-                            "title": {
-                                "en": "Color",
-                                "de": "Farbe",
-                                "ru": "Цвет",
-                                "pt": "Cor",
-                                "nl": "Kleur",
-                                "fr": "Couleur",
-                                "it": "Colore",
-                                "es": "Color",
-                                "pl": "Kolor",
-                                "uk": "Колір",
-                                "zh-cn": "颜色"
-                            },
+                            "title": "Color",
                             "filter": false,
                             "sort": false,
-                            "default": "#000000"
+                            "default": "#000000",
+                            "tooltip": "Color tooltip"
                         },
                         {
                             "type": "text",
                             "attr": "filter",
                             "width": "15%",
-                            "title": {
-                                "en": "Filter",
-                                "de": "Filter",
-                                "ru": "Фильтр",
-                                "pt": "Filtro",
-                                "nl": "Filter",
-                                "fr": "Filtre",
-                                "it": "Filtro",
-                                "es": "Filtro",
-                                "pl": "Filter",
-                                "uk": "Фільтри",
-                                "zh-cn": "电影"
-                            },
+                            "title": "Filter",
                             "filter": false,
                             "sort": false,
-                            "default": "ignored events"
+                            "default": "",
+                            "tooltip": "Filter tooltip",
+                            "placeholder": "Filter placeholder"
                         },
                         {
                             "type": "checkbox",
                             "attr": "filterregex",
                             "width": "10%",
-                            "title": {
-                                "en": "Filter as regular expression",
-                                "de": "Filter als regulärer Ausdruck",
-                                "ru": "Фильтр как регулярное выражение",
-                                "pt": "Filtrar como expressão regular",
-                                "nl": "Filter als regelmatige uitdrukking",
-                                "fr": "Filtrer comme expression régulière",
-                                "it": "Filtra come espressione normale",
-                                "es": "Filtro como expresión regular",
-                                "pl": "Filter jako zwykły wyraz wyrażenia",
-                                "uk": "Фільтр як регулярний вираз",
-                                "zh-cn": "过滤为正则表达式"
-                            },
+                            "title": "Filter as regular expression",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": false,
+                            "tooltip": "Filter as regular expression tooltip"
                         }
                     ]
                 },
@@ -411,7 +336,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Use custom user agent"
+                    "label": "Use custom user agent",
+                    "help": "Custom user agent help"
                 },
                 "customUserAgent": {
                     "hidden": "!data.customUserAgentEnabled",
@@ -429,6 +355,15 @@
             "type": "panel",
             "label": "Events",
             "items": {
+                "_eventsHelp": {
+                    "type": "staticText",
+                    "text": "Events help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "events": {
                     "type": "table",
                     "xs": 12,
@@ -442,150 +377,94 @@
                             "type": "text",
                             "attr": "name",
                             "width": "20%",
-                            "title": {
-                                "en": "Name",
-                                "de": "Name",
-                                "ru": "Имя",
-                                "pt": "Nome",
-                                "nl": "Naam",
-                                "fr": "Nom",
-                                "it": "Nome",
-                                "es": "Nombre",
-                                "pl": "Nazwa",
-                                "uk": "Ім'я",
-                                "zh-cn": "姓名"
-                            },
+                            "title": "Name",
                             "filter": true,
                             "sort": true,
-                            "default": ""
+                            "default": "",
+                            "tooltip": "Event name tooltip"
                         },
                         {
                             "type": "checkbox",
                             "attr": "enabled",
                             "width": "10%",
-                            "title": {
-                                "en": "Active",
-                                "de": "Aktiv",
-                                "ru": "Активно",
-                                "pt": "Activo",
-                                "nl": "Active",
-                                "fr": "Active",
-                                "it": "Attivo",
-                                "es": "Activo",
-                                "pl": "Aktywny",
-                                "uk": "Активний",
-                                "zh-cn": "精算师"
-                            },
+                            "title": "Active",
                             "filter": false,
                             "sort": false,
-                            "default": true
+                            "default": true,
+                            "tooltip": "Active tooltip"
                         },
                         {
                             "type": "objectId",
                             "attr": "id",
                             "width": "20%",
-                            "title": {
-                                "en": "Set ID",
-                                "de": "Set ID",
-                                "ru": "Установить ID",
-                                "pt": "Definir ID",
-                                "nl": "ID",
-                                "fr": "Set ID",
-                                "it": "Set ID",
-                                "es": "Establecer ID",
-                                "pl": "Set Identity (ang.)",
-                                "uk": "Встановити ID",
-                                "zh-cn": "导 言"
-                            },
+                            "title": "State to switch",
                             "filter": false,
                             "sort": false,
-                            "default": ""
+                            "default": "",
+                            "tooltip": "State to switch tooltip"
                         },
                         {
                             "type": "text",
                             "attr": "on",
                             "width": "15%",
-                            "title": {
-                                "en": "ON",
-                                "de": "EIN",
-                                "ru": "НА",
-                                "pt": "VAMOS",
-                                "nl": "♪",
-                                "fr": "ON",
-                                "it": "ON",
-                                "es": "ON",
-                                "pl": "ON",
-                                "uk": "ПРО НАС",
-                                "zh-cn": "目录"
-                            },
+                            "title": "Value at start",
                             "filter": false,
                             "sort": false,
-                            "default": ""
+                            "default": "",
+                            "tooltip": "Value tooltip"
                         },
                         {
                             "type": "text",
                             "attr": "off",
                             "width": "15%",
-                            "title": {
-                                "en": "OFF",
-                                "de": "AUS",
-                                "ru": "ПРЕДЛОЖЕНИЕ",
-                                "pt": "O QUE FOI",
-                                "nl": "OFF",
-                                "fr": "OFF",
-                                "it": "UFFICIO",
-                                "es": "OFF",
-                                "pl": "OFF",
-                                "uk": "ВІД",
-                                "zh-cn": "导 言"
-                            },
+                            "title": "Value at end",
                             "filter": false,
                             "sort": false,
-                            "default": ""
+                            "default": "",
+                            "tooltip": "Value tooltip"
                         },
                         {
                             "type": "checkbox",
                             "attr": "ack",
                             "width": "10%",
-                            "title": {
-                                "en": "Set Ack",
-                                "de": "Set Ack",
-                                "ru": "Набор Ack",
-                                "pt": "Definir Ack",
-                                "nl": "Set Ack",
-                                "fr": "Set Ack",
-                                "it": "Set Ack",
-                                "es": "Set Ack",
-                                "pl": "Set Ack",
-                                "uk": "Комплект Ack",
-                                "zh-cn": "A. 定 标"
-                            },
+                            "title": "Only set as status (ack)",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": false,
+                            "tooltip": "Ack tooltip"
                         },
                         {
                             "type": "checkbox",
                             "attr": "display",
                             "width": "10%",
-                            "title": {
-                                "en": "Display",
-                                "de": "Anzeigen",
-                                "ru": "Показать",
-                                "pt": "Exposição",
-                                "nl": "Vertaling:",
-                                "fr": "Afficher",
-                                "it": "Visualizza",
-                                "es": "Visualización",
-                                "pl": "Display",
-                                "uk": "Показати",
-                                "zh-cn": "缺点"
-                            },
+                            "title": "Show in lists",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": false,
+                            "tooltip": "Show in lists tooltip"
                         }
                     ]
+                },
+                "ignoreCaseInEventname": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Ignore case for event-search",
+                    "help": "Ignore case help"
+                },
+                "exactMatchInEventname": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Exact Match for event-search",
+                    "help": "Exact match help"
                 }
             }
         }
