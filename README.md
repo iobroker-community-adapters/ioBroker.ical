@@ -40,8 +40,10 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 ### **WORK IN PROGRESS**
 - (Schimi1983) `data.*` is written with every calculation again, because other adapters check the age of the data (#997)
 - (Schimi1983) `events.*` is set to `false` before `data.table` is written, so other adapters do not read an old value (#997)
+- (copilot) Adapter requires node.js >= 22.22.2 now
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
+- (Schimi1983) Added the missing channels above the states, e.g. `data` and `events.10` (#996)
 
 ### 1.25.1 (2026-12-26)
 * (Schimi1983) The secret address of a calendar is no longer written to the log, only its name and the server (#991)
@@ -70,7 +72,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 The MIT License (MIT)
 
 
-Copyright (c) 2026 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
+Copyright (c) 2026-2027 iobroker-community-adapters <iobroker-community-adapters@gmx.de>  
 Copyright (c) 2014-2025, bluefox <dogafox@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
