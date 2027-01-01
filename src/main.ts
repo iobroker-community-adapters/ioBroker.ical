@@ -780,17 +780,8 @@ class Ical extends utils.Adapter {
             counters.tomorrow += Number(isOnDay(entry, 1));
         }
 
-        const table = stringifyTable(this.tableEntries);
-        this.log.debug(`Dates array (data.table): ${table}`);
-
-        await this.setStateChangedAsync('data.table', { val: table, ack: true });
-        await this.setStateChangedAsync('data.html', { val: formatHtmlList(this, this.tableEntries), ack: true });
-        await this.setStateChangedAsync('data.text', { val: formatTextList(this, this.tableEntries), ack: true });
-        await this.setStateChangedAsync('data.count', { val: counters.today, ack: true });
-        await this.setStateChangedAsync('data.countTomorrow', { val: counters.tomorrow, ack: true });
-        await this.setStateChangedAsync('data.countYesterday', { val: counters.yesterday, ack: true });
-
-        // set not processed events to false
+        // Set not processed events to false. This must be done before data.table is written,
+        // because other adapters read the events as soon as data.table is written
         for (const event of this.userEvents) {
             if (!event.processed && event.state) {
                 event.state = false;
@@ -800,6 +791,17 @@ class Ical extends utils.Adapter {
                 await this.writeTargetState(event, false);
             }
         }
+
+        const table = stringifyTable(this.tableEntries);
+        this.log.debug(`Dates array (data.table): ${table}`);
+
+        // Written even without a change: other adapters use the timestamp to check if the data is up to date
+        await this.setStateAsync('data.table', { val: table, ack: true });
+        await this.setStateAsync('data.html', { val: formatHtmlList(this, this.tableEntries), ack: true });
+        await this.setStateAsync('data.text', { val: formatTextList(this, this.tableEntries), ack: true });
+        await this.setStateAsync('data.count', { val: counters.today, ack: true });
+        await this.setStateAsync('data.countTomorrow', { val: counters.tomorrow, ack: true });
+        await this.setStateAsync('data.countYesterday', { val: counters.yesterday, ack: true });
     }
 }
 
