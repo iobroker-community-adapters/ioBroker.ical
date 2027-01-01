@@ -171,7 +171,23 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 harness.changeAdapterConfig(harness.adapterName, setupIcsEvent.getInstanceConfig());
 
+                // Left over from a configuration with more preview days
+                await harness.objects.setObjectAsync(`${harness.adapterName}.0.events.9`, { type: 'channel', common: { name: 'old' }, native: {} });
+
                 return startAdapterAndWaitForData(harness);
+            });
+
+            it('Every object has a parent object', async function () {
+                const prefix = `${harness.adapterName}.0.`;
+                const { rows } = await harness.objects.getObjectListAsync({ startkey: prefix, endkey: `${prefix}\u9999` });
+                const ids = rows.map(row => row.id);
+                assert.ok(ids.includes(`${prefix}events.2.EventNow`));
+
+                const missing = ids
+                    .map(id => id.substring(0, id.lastIndexOf('.')))
+                    .filter(parent => parent.length >= prefix.length && !ids.includes(parent));
+                assert.deepEqual([...new Set(missing)], []);
+                assert.ok(!ids.includes(`${prefix}events.9`), 'channel without events was not removed');
             });
 
             it('Check event count', async function () {
