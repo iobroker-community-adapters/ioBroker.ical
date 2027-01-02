@@ -443,7 +443,7 @@
           "fr": "Prochaine date de chaque événement (contrôlé par calendrier)",
           "it": "Prossima data di ogni evento (controllato dal calendario)",
           "es": "Próxima fecha de cada evento (controlado por calendario)",
-          "pl": "Następna data każdego wydarzenia (kontrolowane przez kalendarz)",
+          "pl": "Następna data każdego zdarzenia (kontrolowane przez kalendarz)",
           "uk": "Наступна дата кожної події (контрольована календарем)",
           "zh-cn": "每个事件的下一个日期（由日历控制）"
         }
@@ -630,9 +630,9 @@
           "fr": "Prochain événement",
           "it": "Prossimo evento",
           "es": "Próximo evento",
-          "pl": "Następne wydarzenie",
+          "pl": "Następne zdarzenie",
           "uk": "Наступна подія",
-          "zh-cn": "下一个活动"
+          "zh-cn": "下一个事件"
         }
       },
       "native": {}
@@ -650,9 +650,9 @@
           "fr": "Titre du prochain événement",
           "it": "Titolo del prossimo evento",
           "es": "Título del próximo evento",
-          "pl": "Tytuł następnego wydarzenia",
+          "pl": "Tytuł następnego zdarzenia",
           "uk": "Назва наступної події",
-          "zh-cn": "下一个活动的标题"
+          "zh-cn": "下一个事件的标题"
         },
         "type": "string",
         "role": "text",
@@ -674,9 +674,9 @@
           "fr": "Début du prochain événement",
           "it": "Inizio del prossimo evento",
           "es": "Inicio del próximo evento",
-          "pl": "Początek następnego wydarzenia",
+          "pl": "Początek następnego zdarzenia",
           "uk": "Початок наступної події",
-          "zh-cn": "下一个活动的开始时间"
+          "zh-cn": "下一个事件的开始时间"
         },
         "type": "number",
         "role": "date.start",
@@ -698,9 +698,9 @@
           "fr": "Fin du prochain événement",
           "it": "Fine del prossimo evento",
           "es": "Fin del próximo evento",
-          "pl": "Koniec następnego wydarzenia",
+          "pl": "Koniec następnego zdarzenia",
           "uk": "Кінець наступної події",
-          "zh-cn": "下一个活动的结束时间"
+          "zh-cn": "下一个事件的结束时间"
         },
         "type": "number",
         "role": "date.end",
@@ -722,9 +722,9 @@
           "fr": "Lieu du prochain événement",
           "it": "Luogo del prossimo evento",
           "es": "Lugar del próximo evento",
-          "pl": "Miejsce następnego wydarzenia",
+          "pl": "Miejsce następnego zdarzenia",
           "uk": "Місце наступної події",
-          "zh-cn": "下一个活动的地点"
+          "zh-cn": "下一个事件的地点"
         },
         "type": "string",
         "role": "text",
@@ -742,13 +742,13 @@
           "de": "Kalender des nächsten Termins",
           "ru": "Календарь следующего события",
           "pt": "Calendário do próximo evento",
-          "nl": "Agenda van de volgende gebeurtenis",
+          "nl": "Kalender van de volgende gebeurtenis",
           "fr": "Calendrier du prochain événement",
           "it": "Calendario del prossimo evento",
           "es": "Calendario del próximo evento",
-          "pl": "Kalendarz następnego wydarzenia",
+          "pl": "Kalendarz następnego zdarzenia",
           "uk": "Календар наступної події",
-          "zh-cn": "下一个活动的日历"
+          "zh-cn": "下一个事件的日历"
         },
         "type": "string",
         "role": "text",
@@ -770,9 +770,9 @@
           "fr": "Jours jusqu'au prochain événement (0 = aujourd'hui)",
           "it": "Giorni al prossimo evento (0 = oggi)",
           "es": "Días hasta el próximo evento (0 = hoy)",
-          "pl": "Dni do następnego wydarzenia (0 = dzisiaj)",
+          "pl": "Dni do następnego zdarzenia (0 = dzisiaj)",
           "uk": "Днів до наступної події (0 = сьогодні)",
-          "zh-cn": "距下一个活动的天数（0 = 今天）"
+          "zh-cn": "距下一个事件的天数（0 = 今天）"
         },
         "type": "number",
         "role": "value",
