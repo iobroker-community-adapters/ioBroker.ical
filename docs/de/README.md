@@ -59,38 +59,38 @@ Statt einer Adresse geht auch der vollständige Pfad einer `.ics`-Datei, zum Bei
 ### Optionen
 | Einstellung | Bedeutung |
 |---|---|
-| Abrufintervall | So oft werden die Kalender heruntergeladen, siehe [Wann werden die Kalender gelesen?](#wann-werden-die-kalender-gelesen) |
-| Tagesvorschau | So viele Tage im Voraus werden Termine angezeigt und ausgewertet. `0` = nur heute |
+| Abfrageintervall | So oft werden die Kalender heruntergeladen, siehe [Wann werden die Kalender gelesen?](#wann-werden-die-kalender-gelesen) |
+| Tage im Voraus | So viele Tage im Voraus werden Termine angezeigt und ausgewertet. `0` = nur heute |
 | Vergangene Tage | So viele Tage bleiben vergangene Termine sichtbar. `0` = ein Termin verschwindet, sobald er vorbei ist |
 
-### HTML Einstellungen
+### HTML-Einstellungen
 Hier wird festgelegt, wie die Termine in `data.html`, `data.text` und im Feld `date` von `data.table` aussehen.
 
 | Einstellung | Bedeutung |
 |---|---|
 | Sprache | Sprache für Texte wie „Heute“ oder „Morgen“ |
-| Ersetze 00:00 mit | Text, der bei ganztägigen Terminen anstelle der Uhrzeit steht, zum Beispiel „ganztägig“. Mit einem Leerzeichen entfällt die Uhrzeit |
-| Standardfarben für HTML | Farbe für alle Termine, die keine andere Farbe bekommen |
-| Datumsangaben mit führender '0' | `03.01.` statt `3.1.` |
-| Ersetze Datum mit Worten | „Heute“ oder „Morgen“ statt des Datums. Laufende Termine zeigen die Restzeit |
-| Benutze Farben für HTML | Termine von heute sind rot, von morgen orange, von übermorgen gelb |
-| Jeder Kalender hat eine eigene Farbe | Der Titel bekommt die Farbe des Kalenders. Wirkt nur zusammen mit „Benutze Farben für HTML“ |
-| Start- und Endzeit verbergen | Alle Termine gelten als ganztägig. **Achtung:** Das gilt auch für die Ereignisse, `now` ist dann den ganzen Tag `true` |
-| Jahr verbergen | `03.01.` statt `03.01.2027` |
-| Pfeil für gestartete Ereignisse hinzufügen | Laufende Termine zeigen einen Pfeil und ihr Ende. Wirkt nur ohne „Ersetze Datum mit Worten“ |
-| Ereignisfarbe als Box verwenden, falls verfügbar | Ein farbiges Kästchen vor jedem Termin, in der Farbe des Termins oder des Kalenders |
+| 00:00 ersetzen durch | Text, der bei ganztägigen Terminen anstelle der Uhrzeit steht, zum Beispiel „ganztägig“. Mit einem Leerzeichen entfällt die Uhrzeit |
+| Standardfarbe für HTML | Farbe für alle Termine, die keine andere Farbe bekommen |
+| Führende Nullen in Datum und Uhrzeit | `03.01.` statt `3.1.` |
+| Datum durch Wörter ersetzen | „Heute“ oder „Morgen“ statt des Datums. Laufende Termine zeigen die Restzeit |
+| HTML einfärben | Termine von heute sind rot, von morgen orange, von übermorgen gelb |
+| Jeder Kalender hat eine eigene Farbe | Der Titel bekommt die Farbe des Kalenders. Wirkt nur zusammen mit „HTML einfärben“ |
+| Start- und Endzeit der Ereignisse ausblenden | Alle Termine gelten als ganztägig. **Achtung:** Das gilt auch für die Ereignisse, `now` ist dann den ganzen Tag `true` |
+| Jahr ausblenden | `03.01.` statt `03.01.2027` |
+| Pfeil für begonnene Ereignisse anzeigen | Laufende Termine zeigen einen Pfeil und ihr Ende. Wirkt nur ohne „Datum durch Wörter ersetzen“ |
+| Farbfeld hinzufügen (Ereignisfarbe, falls vorhanden) | Ein farbiges Kästchen vor jedem Termin, in der Farbe des Termins oder des Kalenders |
 
 ### Kalender
 | Spalte | Bedeutung |
 |---|---|
 | Name | Frei wählbar, erscheint in `data.table` und in den CSS-Klassen |
-| Kalender URL oder Dateiname | Siehe [Adresse des Kalenders finden](#adresse-des-kalenders-finden) |
+| Kalender-URL oder Dateiname | Siehe [Adresse des Kalenders finden](#adresse-des-kalenders-finden) |
 | Benutzername, Passwort | Nur, wenn der Kalender eine Anmeldung verlangt |
 | SSL-Fehler ignorieren | Nur für eigene Server mit selbst erstelltem Zertifikat |
 | Farbe | Siehe „Jeder Kalender hat eine eigene Farbe“ |
 | Filter | Termine ausblenden, siehe [Filter](#filter) |
 
-„Benutzerdefinierter User-Agent“ wird nur gebraucht, wenn ein Server den Adapter abweist, einen Browser aber nicht.
+„Eigenen User-Agent verwenden“ wird nur gebraucht, wenn ein Server den Adapter abweist, einen Browser aber nicht.
 
 ### Ereignisse
 Siehe [Mit Terminen schalten](#mit-terminen-schalten).
@@ -131,7 +131,7 @@ if (next) {
 
 ## Mit Terminen schalten
 
-Im Reiter **Ereignisse** legst du fest, auf welche Termine ioBroker achten soll. Der Adapter sucht den Namen im Titel aller Termine. Das Ereignis „Urlaub“ findet also auch den Termin „Urlaub Eltern“. Wer das nicht möchte, schaltet „Exakte Übereinstimmung für die Ereignissuche“ ein.
+Im Reiter **Ereignisse** legst du fest, auf welche Termine ioBroker achten soll. Der Adapter sucht den Namen im Titel aller Termine. Das Ereignis „Urlaub“ findet also auch den Termin „Urlaub Eltern“. Wer das nicht möchte, schaltet „Exakte Übereinstimmung bei der Ereignissuche“ ein.
 
 Für jedes Ereignis gibt es diese Datenpunkte:
 
@@ -141,7 +141,7 @@ Für jedes Ereignis gibt es diese Datenpunkte:
 | `events.0.later.Urlaub` | der Termin heute noch beginnt |
 | `events.0.today.Urlaub` | der Termin heute stattfindet und noch nicht vorbei ist. Ist „Vergangene Tage“ größer als 0, bleibt er bis Mitternacht `true` |
 | `events.1.Urlaub` | der Termin morgen stattfindet |
-| `events.2.Urlaub` und weitere | der Termin in 2 Tagen stattfindet, bis zum Ende der Tagesvorschau |
+| `events.2.Urlaub` und weitere | der Termin in 2 Tagen stattfindet, bis zum Ende von „Tage im Voraus“ |
 
 Leerzeichen und einige Sonderzeichen im Namen fallen im Datenpunkt weg.
 
@@ -151,26 +151,26 @@ Ein Termin mit gleichem Beginn und Ende eignet sich als Auslöser: `now` ist dan
 |---|---|
 | Name | Text, der im Titel gesucht wird |
 | Aktiv | Nur aktive Ereignisse werden ausgewertet |
-| Datenpunkt schalten | Optional: ein eigener Datenpunkt, der zu Beginn und Ende des Termins geschrieben wird |
-| Wert bei Beginn, Wert am Ende | Werte, die zu Beginn und am Ende in diesen Datenpunkt geschrieben werden, zum Beispiel `true` und `false` oder `21` und `18`. Bitte beide ausfüllen |
-| Nur als Status setzen (ack) | Aus: Der Wert ist ein Befehl und schaltet zum Beispiel eine Lampe. Ein: Der Wert wird nur als Status eingetragen |
+| Zustands-ID | Optional: ein eigener Zustand, der zu Beginn und Ende des Termins geschrieben wird |
+| Wert bei Beginn, Wert bei Ende | Werte, die zu Beginn und am Ende in diesen Zustand geschrieben werden, zum Beispiel `true` und `false` oder `21` und `18`. Bitte beide ausfüllen |
+| Als bestätigt schreiben (ack) | Aus: Der Wert ist ein Befehl und schaltet zum Beispiel eine Lampe. Ein: Der Wert wird nur als Status eingetragen |
 | In Listen anzeigen | Aus: Der Termin wird nur ausgewertet und erscheint nicht in den Listen |
 
 Unter der Tabelle stehen zwei Einstellungen für die Suche:
 
 | Einstellung | Bedeutung |
 |---|---|
-| Groß-/Kleinschreibung bei Ereignis-Suche ignorieren | „urlaub“ findet auch „Urlaub“ |
-| Exakte Übereinstimmung für die Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
+| Groß-/Kleinschreibung bei der Ereignissuche ignorieren | „urlaub“ findet auch „Urlaub“ |
+| Exakte Übereinstimmung bei der Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
 
-**Beispiel:** Die Heizung soll im Urlaub auf 17 °C stehen und danach wieder auf 21 °C. Name `Urlaub`, Aktiv ein, bei „Datenpunkt schalten“ die Solltemperatur auswählen, Wert bei Beginn `17`, Wert am Ende `21`, „Nur als Status setzen (ack)“ aus.
+**Beispiel:** Die Heizung soll im Urlaub auf 17 °C stehen und danach wieder auf 21 °C. Name `Urlaub`, Aktiv ein, bei „Zustands-ID“ die Solltemperatur auswählen, „Wert bei Beginn“ `17`, „Wert bei Ende“ `21`, „Als bestätigt schreiben (ack)“ aus.
 
 ## Wann werden die Kalender gelesen?
-Der Adapter läuft dauerhaft. Er lädt die Kalender nach dem Start und danach im eingestellten **Abrufintervall** (5 bis 1440 Minuten, Standard 30). Es gibt keine festen Uhrzeiten, und eine kleine zufällige Verzögerung kommt hinzu. So fragen nicht alle Installationen die Kalender-Server gleichzeitig ab. Kann ein Kalender nicht gelesen werden, nutzt der Adapter die zuletzt bekannten Termine und versucht es spätestens nach etwa 30 Minuten erneut.
+Der Adapter läuft dauerhaft. Er lädt die Kalender nach dem Start und danach im eingestellten **Abfrageintervall** (5 bis 1440 Minuten, Standard 30). Es gibt keine festen Uhrzeiten, und eine kleine zufällige Verzögerung kommt hinzu. So fragen nicht alle Installationen die Kalender-Server gleichzeitig ab. Kann ein Kalender nicht gelesen werden, nutzt der Adapter die zuletzt bekannten Termine und versucht es spätestens nach etwa 30 Minuten erneut.
 
 Die Ereignisse hängen nicht von diesem Intervall ab: `events.*` und `data.*` ändern sich genau zu Beginn und Ende eines Termins und um Mitternacht. Ein kurzes Intervall ist nur nötig, wenn Änderungen im Kalender schnell bemerkt werden sollen.
 
-**Update von Version 1.23 oder älter:** Der bisherige Zeitplan der Instanz wird in ein Abrufintervall mit gleich vielen Abrufen pro Tag umgerechnet (mindestens alle 24 Stunden, höchstens alle 5 Minuten). Bitte den Wert in den Einstellungen prüfen. Wer zu einer älteren Version zurückkehrt, muss im Objekt `system.adapter.ical.0` den Modus wieder auf `schedule` stellen.
+**Update von Version 1.23 oder älter:** Der bisherige Zeitplan der Instanz wird in ein Abfrageintervall mit gleich vielen Abrufen pro Tag umgerechnet (mindestens alle 24 Stunden, höchstens alle 5 Minuten). Bitte den Wert in den Einstellungen prüfen. Wer zu einer älteren Version zurückkehrt, muss im Objekt `system.adapter.ical.0` den Modus wieder auf `schedule` stellen.
 
 ## Filter
 Mit dem Filter eines Kalenders lassen sich Termine ausblenden. Sie fehlen dann in den Listen und schalten auch keine Ereignisse.
@@ -207,7 +207,7 @@ Wer die Liste aus `data.html` anders gestalten möchte, kann in VIS eigene CSS-R
 | `icalNormal`, `icalNormal2` | beginnt später |
 | `iCal-<Kalendername>`, `iCal-<Kalendername>2` | gehört zu diesem Kalender. Das erste Leerzeichen im Namen wird durch `_` ersetzt |
 
-Die ersten drei Zeilen gelten nur, wenn „Benutze Farben für HTML“ eingeschaltet ist. Sonst hat bei allen Terminen das Datum die Klasse `icalNormal`, und der Titel hat keine eigene Klasse.
+Die ersten drei Zeilen gelten nur, wenn „HTML einfärben“ eingeschaltet ist. Sonst hat bei allen Terminen das Datum die Klasse `icalNormal`, und der Titel hat keine eigene Klasse.
 
 Beispiel: Datum der heutigen Termine in Blau statt Rot, Titel der Termine aus dem Kalender „Google“ in Weiß:
 
@@ -226,5 +226,5 @@ Beispiel: Datum der heutigen Termine in Blau statt Rot, Titel der Termine aus de
 - **Fehler 401 im Log:** Benutzername oder Passwort stimmen nicht.
 - **Fehler 404 im Log:** Die Adresse stimmt nicht mehr, zum Beispiel weil sie beim Anbieter zurückgesetzt wurde.
 - **Die Uhrzeiten sind um ein oder zwei Stunden verschoben:** Die Zeitzone des Rechners prüfen, auf dem ioBroker läuft. Bei Docker die Variable `TZ` setzen, zum Beispiel `Europe/Berlin`.
-- **Ein Termin fehlt:** Liegt er innerhalb der Tagesvorschau? Blendet ihn der Filter aus? Passt er zu einem Ereignis, bei dem „In Listen anzeigen“ ausgeschaltet ist?
+- **Ein Termin fehlt:** Liegt er innerhalb von „Tage im Voraus“? Blendet ihn der Filter aus? Passt er zu einem Ereignis, bei dem „In Listen anzeigen“ ausgeschaltet ist?
 - **Ein geänderter Termin erscheint nicht:** Mit `control.refresh` neu einlesen. Manche Anbieter liefern Änderungen erst nach einiger Zeit aus.

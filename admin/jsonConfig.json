@@ -247,31 +247,31 @@
                             "type": "text",
                             "attr": "name",
                             "width": "15%",
-                            "title": "Name",
+                            "title": "name",
+                            "tooltip": "Calendar name tooltip",
                             "filter": true,
                             "sort": true,
-                            "default": "My Calendar",
-                            "tooltip": "Calendar name tooltip"
+                            "default": "My Calendar"
                         },
                         {
                             "type": "text",
                             "attr": "url",
                             "width": "20%",
-                            "title": "Calendar URL or file name",
+                            "title": "url",
+                            "tooltip": "Calendar URL tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "Calendar URL tooltip"
+                            "default": ""
                         },
                         {
                             "type": "text",
                             "attr": "user",
                             "width": "10%",
-                            "title": "User name",
+                            "title": "user",
+                            "tooltip": "Login tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "Login tooltip"
+                            "default": ""
                         },
                         {
                             "type": "password",
@@ -279,52 +279,52 @@
                             "visible": false,
                             "attr": "pass",
                             "width": "10%",
-                            "title": "Password",
+                            "title": "pass",
+                            "tooltip": "Login tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "Login tooltip"
+                            "default": ""
                         },
                         {
                             "type": "checkbox",
                             "attr": "sslignore",
                             "width": "10%",
-                            "title": "Ignore SSL errors",
+                            "title": "sslignore",
+                            "tooltip": "Ignore SSL errors tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false,
-                            "tooltip": "Ignore SSL errors tooltip"
+                            "default": false
                         },
                         {
                             "type": "color",
                             "attr": "color",
                             "width": "10%",
-                            "title": "Color",
+                            "title": "color",
+                            "tooltip": "Color tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "#000000",
-                            "tooltip": "Color tooltip"
+                            "default": "#000000"
                         },
                         {
                             "type": "text",
                             "attr": "filter",
                             "width": "15%",
-                            "title": "Filter",
+                            "title": "filter",
+                            "tooltip": "Filter tooltip",
                             "filter": false,
                             "sort": false,
                             "default": "",
-                            "tooltip": "Filter tooltip",
                             "placeholder": "Filter placeholder"
                         },
                         {
                             "type": "checkbox",
                             "attr": "filterregex",
                             "width": "10%",
-                            "title": "Filter as regular expression",
+                            "title": "filterregex",
+                            "tooltip": "Filter as regular expression tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false,
-                            "tooltip": "Filter as regular expression tooltip"
+                            "default": false
                         }
                     ]
                 },
@@ -377,71 +377,71 @@
                             "type": "text",
                             "attr": "name",
                             "width": "20%",
-                            "title": "Name",
+                            "title": "name",
+                            "tooltip": "Event name tooltip",
                             "filter": true,
                             "sort": true,
-                            "default": "",
-                            "tooltip": "Event name tooltip"
+                            "default": ""
                         },
                         {
                             "type": "checkbox",
                             "attr": "enabled",
                             "width": "10%",
-                            "title": "Active",
+                            "title": "enabled",
+                            "tooltip": "Active tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": true,
-                            "tooltip": "Active tooltip"
+                            "default": true
                         },
                         {
                             "type": "objectId",
                             "attr": "id",
                             "width": "20%",
-                            "title": "State to switch",
+                            "title": "Set ID",
+                            "tooltip": "Set ID tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "State to switch tooltip"
+                            "default": ""
                         },
                         {
                             "type": "text",
                             "attr": "on",
                             "width": "15%",
-                            "title": "Value at start",
+                            "title": "on",
+                            "tooltip": "Value tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "Value tooltip"
+                            "default": ""
                         },
                         {
                             "type": "text",
                             "attr": "off",
                             "width": "15%",
-                            "title": "Value at end",
+                            "title": "off",
+                            "tooltip": "Value tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "",
-                            "tooltip": "Value tooltip"
+                            "default": ""
                         },
                         {
                             "type": "checkbox",
                             "attr": "ack",
                             "width": "10%",
-                            "title": "Only set as status (ack)",
+                            "title": "Set Ack",
+                            "tooltip": "Set Ack tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false,
-                            "tooltip": "Ack tooltip"
+                            "default": false
                         },
                         {
                             "type": "checkbox",
                             "attr": "display",
                             "width": "10%",
-                            "title": "Show in lists",
+                            "title": "display",
+                            "tooltip": "Show in lists tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false,
-                            "tooltip": "Show in lists tooltip"
+                            "default": false
                         }
                     ]
                 },

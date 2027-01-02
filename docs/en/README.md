@@ -71,23 +71,23 @@ These settings define how the events look like in `data.html`, `data.text` and i
 | Language | Language of texts like "Today" or "Tomorrow" |
 | Replace 00:00 with | Text that is shown instead of the time for all-day events, for example "all day". With a space the time is omitted |
 | Default color for HTML | Color of all events that do not have another color |
-| Padding date with '0' | `03.01.` instead of `3.1.` |
+| Leading zeros in dates and times | `03.01.` instead of `3.1.` |
 | Replace dates with words | "Today" or "Tomorrow" instead of the date. Running events show the remaining time |
 | Colorize HTML | Events of today are red, of tomorrow orange and of the day after tomorrow yellow |
-| Every calendar has own color | The title has the color of the calendar. Only works together with "Colorize HTML" |
-| Hide Start-End of events | All events are treated as all-day events. **Note:** This also affects the configured events, so `now` is `true` for the whole day |
-| Hide Year | `03.01.` instead of `03.01.2027` |
+| Every calendar has its own color | The title has the color of the calendar. Only works together with "Colorize HTML" |
+| Hide start and end time of events | All events are treated as all-day events. **Note:** This also affects the configured events, so `now` is `true` for the whole day |
+| Hide year | `03.01.` instead of `03.01.2027` |
 | Add arrow for started events | Running events show an arrow and their end. Only works without "Replace dates with words" |
-| Use event color for box if available | A colored box in front of every event in the color of the event or of the calendar |
+| Add color box (event color if available) | A colored box in front of every event in the color of the event or of the calendar |
 
 ### Calendars
 | Column | Meaning |
 |---|---|
 | Name | Any name, it is used in `data.table` and in the CSS classes |
 | Calendar URL or file name | See [Find the address of your calendar](#find-the-address-of-your-calendar) |
-| User name, Password | Only if the calendar needs a login |
+| Username, Password | Only if the calendar needs a login |
 | Ignore SSL errors | Only for your own server with a self-signed certificate |
-| Color | See "Every calendar has own color" |
+| Color | See "Every calendar has its own color" |
 | Filter | Hide events, see [Filter](#filter) |
 
 "Use custom user agent" is only required if a server rejects the adapter but not a browser.
@@ -131,7 +131,7 @@ if (next) {
 
 ## Switch with events
 
-In the tab **Events** you define which calendar events are important for ioBroker. The adapter searches for the name in the titles of all calendar events. So "Vacation" also finds "Vacation parents". If you do not want this, enable "Exact Match for event-search".
+In the tab **Events** you define which calendar events are important for ioBroker. The adapter searches for the name in the titles of all calendar events. So "Vacation" also finds "Vacation parents". If you do not want this, enable "Exact match for event search".
 
 These states exist for every configured event:
 
@@ -151,19 +151,19 @@ An event with the same start and end can be used as a trigger: `now` is `true` f
 |---|---|
 | Name | Text to search for in the title |
 | Active | Only active events are evaluated |
-| State to switch | Optional: one of your own states that is written when the event starts and ends |
+| State ID | Optional: one of your own states that is written when the event starts and ends |
 | Value at start, Value at end | Values that are written to this state at the start and at the end, for example `true` and `false` or `21` and `18`. Please fill in both |
-| Only set as status (ack) | Off: the value is a command and switches a lamp, for example. On: the value is only stored as status |
+| Write as acknowledged (ack) | Off: the value is a command and switches a lamp, for example. On: the value is only stored as status |
 | Show in lists | Off: the event is only evaluated and not part of the lists |
 
 There are two settings for the search below the table:
 
 | Setting | Meaning |
 |---|---|
-| Ignore case for event-search | "vacation" also finds "Vacation" |
-| Exact Match for event-search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
+| Ignore case for event search | "vacation" also finds "Vacation" |
+| Exact match for event search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
 
-**Example:** The heating should be set to 17 °C during the vacation and to 21 °C afterwards. Name `Vacation`, Active on, select the target temperature in "State to switch", Value at start `17`, Value at end `21`, "Only set as status (ack)" off.
+**Example:** The heating should be set to 17 °C during the vacation and to 21 °C afterwards. Name `Vacation`, Active on, select the target temperature in "State ID", "Value at start" `17`, "Value at end" `21`, "Write as acknowledged (ack)" off.
 
 ## When are the calendars read?
 The adapter runs permanently. It downloads the calendars after its start and then in the configured **poll interval** (5 to 1440 minutes, 30 by default). There are no fixed times, and a small random delay is added. So not all installations ask the calendar servers at the same time. If a calendar cannot be read, the adapter uses the last known events and tries again after about 30 minutes at the latest.
