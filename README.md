@@ -46,6 +46,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (Schimi1983) Added the missing channels above the states, e.g. `data` and `events.10` (#996)
 - (Schimi1983) Description and location in `data.table` are always texts, also if Outlook sends them with a language (#1004)
+- (Schimi1983) Settings page: added explanations for all settings, the filter of a new calendar is empty now (#1007)
 
 ### 1.25.1 (2026-12-26)
 * (Schimi1983) The secret address of a calendar is no longer written to the log, only its name and the server (#991)

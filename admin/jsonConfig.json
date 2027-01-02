@@ -33,7 +33,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Preview days"
+                    "label": "Preview days",
+                    "help": "Preview days help"
                 },
                 "daysPast": {
                     "type": "number",
@@ -44,27 +45,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Past days"
-                },
-                "ignoreCaseInEventname": {
-                    "type": "checkbox",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4,
-                    "label": "Ignore case for event-search"
-                },
-                "exactMatchInEventname": {
-                    "type": "checkbox",
-                    "newLine": true,
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4,
-                    "label": "Exact Match for event-search"
+                    "label": "Past days",
+                    "help": "Past days help"
                 }
             }
         },
@@ -72,6 +54,15 @@
             "type": "panel",
             "label": "HTML settings",
             "items": {
+                "_htmlHelp": {
+                    "type": "staticText",
+                    "text": "HTML settings help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "language": {
                     "type": "select",
                     "xs": 12,
@@ -129,7 +120,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Use by full day"
+                    "label": "Use by full day",
+                    "help": "Use by full day help"
                 },
                 "defColor": {
                     "type": "color",
@@ -138,7 +130,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Default color for HTML"
+                    "label": "Default color for HTML",
+                    "tooltip": "Default color tooltip"
                 },
                 "dataPaddingWithZeros": {
                     "type": "checkbox",
@@ -148,7 +141,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Padding date with '0'"
+                    "label": "Padding date with '0'",
+                    "help": "Padding date help"
                 },
                 "replaceDates": {
                     "type": "checkbox",
@@ -157,9 +151,10 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Replace dates with words"
+                    "label": "Replace dates with words",
+                    "help": "Replace dates help"
                 },
-                "everyCalOneColor": {
+                "colorize": {
                     "type": "checkbox",
                     "newLine": true,
                     "xs": 12,
@@ -167,16 +162,19 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Every calendar has own color"
+                    "label": "Colorize HTML",
+                    "help": "Colorize HTML help"
                 },
-                "colorize": {
+                "everyCalOneColor": {
                     "type": "checkbox",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Colorize HTML"
+                    "label": "Every calendar has own color",
+                    "help": "Own color help",
+                    "disabled": "!data.colorize"
                 },
                 "forceFullday": {
                     "type": "checkbox",
@@ -186,7 +184,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Hide Start-End of events"
+                    "label": "Hide Start-End of events",
+                    "help": "Hide Start-End help"
                 },
                 "hideYear": {
                     "type": "checkbox",
@@ -195,7 +194,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Hide Year"
+                    "label": "Hide Year",
+                    "help": "Hide Year help"
                 },
                 "arrowAlreadyStarted": {
                     "type": "checkbox",
@@ -205,7 +205,9 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Add arrow for started events"
+                    "label": "Add arrow for started events",
+                    "help": "Add arrow help",
+                    "disabled": "!!data.replaceDates"
                 },
                 "addColorBox": {
                     "type": "checkbox",
@@ -214,7 +216,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Add event color if available"
+                    "label": "Add event color if available",
+                    "help": "Add event color help"
                 }
             }
         },
@@ -222,6 +225,15 @@
             "type": "panel",
             "label": "Calendars",
             "items": {
+                "_calendarsHelp": {
+                    "type": "staticText",
+                    "text": "Calendars help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "calendars": {
                     "type": "table",
                     "xs": 12,
@@ -235,7 +247,8 @@
                             "type": "text",
                             "attr": "name",
                             "width": "15%",
-                            "title": "name",
+                            "title": "Name",
+                            "tooltip": "Calendar name tooltip",
                             "filter": true,
                             "sort": true,
                             "default": "My Calendar"
@@ -245,6 +258,7 @@
                             "attr": "url",
                             "width": "20%",
                             "title": "url",
+                            "tooltip": "Calendar URL tooltip",
                             "filter": false,
                             "sort": false,
                             "default": ""
@@ -254,9 +268,10 @@
                             "attr": "user",
                             "width": "10%",
                             "title": "user",
+                            "tooltip": "Login tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": ""
                         },
                         {
                             "type": "password",
@@ -265,15 +280,17 @@
                             "attr": "pass",
                             "width": "10%",
                             "title": "pass",
+                            "tooltip": "Login tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": false
+                            "default": ""
                         },
                         {
                             "type": "checkbox",
                             "attr": "sslignore",
                             "width": "10%",
                             "title": "sslignore",
+                            "tooltip": "Ignore SSL errors tooltip",
                             "filter": false,
                             "sort": false,
                             "default": false
@@ -283,6 +300,7 @@
                             "attr": "color",
                             "width": "10%",
                             "title": "color",
+                            "tooltip": "Color tooltip",
                             "filter": false,
                             "sort": false,
                             "default": "#000000"
@@ -292,15 +310,18 @@
                             "attr": "filter",
                             "width": "15%",
                             "title": "filter",
+                            "tooltip": "Filter tooltip",
                             "filter": false,
                             "sort": false,
-                            "default": "ignored events"
+                            "default": "",
+                            "placeholder": "Filter placeholder"
                         },
                         {
                             "type": "checkbox",
                             "attr": "filterregex",
                             "width": "10%",
                             "title": "filterregex",
+                            "tooltip": "Filter as regular expression tooltip",
                             "filter": false,
                             "sort": false,
                             "default": false
@@ -315,7 +336,8 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4,
-                    "label": "Use custom user agent"
+                    "label": "Use custom user agent",
+                    "help": "Custom user agent help"
                 },
                 "customUserAgent": {
                     "hidden": "!data.customUserAgentEnabled",
@@ -333,6 +355,15 @@
             "type": "panel",
             "label": "Events",
             "items": {
+                "_eventsHelp": {
+                    "type": "staticText",
+                    "text": "Events help",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "events": {
                     "type": "table",
                     "xs": 12,
@@ -346,7 +377,8 @@
                             "type": "text",
                             "attr": "name",
                             "width": "20%",
-                            "title": "name",
+                            "title": "Name",
+                            "tooltip": "Event name tooltip",
                             "filter": true,
                             "sort": true,
                             "default": ""
@@ -355,7 +387,8 @@
                             "type": "checkbox",
                             "attr": "enabled",
                             "width": "10%",
-                            "title": "enabled",
+                            "title": "Active",
+                            "tooltip": "Active tooltip",
                             "filter": false,
                             "sort": false,
                             "default": true
@@ -365,6 +398,7 @@
                             "attr": "id",
                             "width": "20%",
                             "title": "Set ID",
+                            "tooltip": "Set ID tooltip",
                             "filter": false,
                             "sort": false,
                             "default": ""
@@ -373,7 +407,8 @@
                             "type": "text",
                             "attr": "on",
                             "width": "15%",
-                            "title": "on",
+                            "title": "Value at start",
+                            "tooltip": "Value tooltip",
                             "filter": false,
                             "sort": false,
                             "default": ""
@@ -382,7 +417,8 @@
                             "type": "text",
                             "attr": "off",
                             "width": "15%",
-                            "title": "off",
+                            "title": "Value at end",
+                            "tooltip": "Value tooltip",
                             "filter": false,
                             "sort": false,
                             "default": ""
@@ -392,6 +428,7 @@
                             "attr": "ack",
                             "width": "10%",
                             "title": "Set Ack",
+                            "tooltip": "Set Ack tooltip",
                             "filter": false,
                             "sort": false,
                             "default": false
@@ -401,11 +438,33 @@
                             "attr": "display",
                             "width": "10%",
                             "title": "display",
+                            "tooltip": "Show in lists tooltip",
                             "filter": false,
                             "sort": false,
                             "default": false
                         }
                     ]
+                },
+                "ignoreCaseInEventname": {
+                    "type": "checkbox",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Ignore case for event-search",
+                    "help": "Ignore case help"
+                },
+                "exactMatchInEventname": {
+                    "type": "checkbox",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4,
+                    "label": "Exact Match for event-search",
+                    "help": "Exact match help"
                 }
             }
         }

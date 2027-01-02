@@ -62,8 +62,6 @@ Instead of an address you can enter the full path of an `.ics` file, for example
 | Poll interval | How often the calendars are downloaded, see [When are the calendars read?](#when-are-the-calendars-read) |
 | Preview days | Events are shown and evaluated this number of days in advance. `0` = only today |
 | Past days | Past events stay visible for this number of days. `0` = an event disappears as soon as it is over |
-| Ignore case for event search | "vacation" also finds "Vacation" |
-| Exact match for event search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
 
 ### HTML settings
 These settings define how the events look like in `data.html`, `data.text` and in the field `date` of `data.table`.
@@ -157,6 +155,13 @@ An event with the same start and end can be used as a trigger: `now` is `true` f
 | Value at start, Value at end | Values that are written to this state at the start and at the end, for example `true` and `false` or `21` and `18`. Please fill in both |
 | Write as acknowledged (ack) | Off: the value is a command and switches a lamp, for example. On: the value is only stored as status |
 | Show in lists | Off: the event is only evaluated and not part of the lists |
+
+There are two settings for the search below the table:
+
+| Setting | Meaning |
+|---|---|
+| Ignore case for event search | "vacation" also finds "Vacation" |
+| Exact match for event search | The title of the calendar event must be exactly the configured name. Otherwise it is sufficient if the title contains the name |
 
 **Example:** The heating should be set to 17 °C during the vacation and to 21 °C afterwards. Name `Vacation`, Active on, select the target temperature in "State ID", "Value at start" `17`, "Value at end" `21`, "Write as acknowledged (ack)" off.
 

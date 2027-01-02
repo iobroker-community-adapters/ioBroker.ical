@@ -62,8 +62,6 @@ Statt einer Adresse geht auch der vollständige Pfad einer `.ics`-Datei, zum Bei
 | Abfrageintervall | So oft werden die Kalender heruntergeladen, siehe [Wann werden die Kalender gelesen?](#wann-werden-die-kalender-gelesen) |
 | Tage im Voraus | So viele Tage im Voraus werden Termine angezeigt und ausgewertet. `0` = nur heute |
 | Vergangene Tage | So viele Tage bleiben vergangene Termine sichtbar. `0` = ein Termin verschwindet, sobald er vorbei ist |
-| Groß-/Kleinschreibung bei der Ereignissuche ignorieren | „urlaub“ findet auch „Urlaub“ |
-| Exakte Übereinstimmung bei der Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
 
 ### HTML-Einstellungen
 Hier wird festgelegt, wie die Termine in `data.html`, `data.text` und im Feld `date` von `data.table` aussehen.
@@ -157,6 +155,13 @@ Ein Termin mit gleichem Beginn und Ende eignet sich als Auslöser: `now` ist dan
 | Wert bei Beginn, Wert bei Ende | Werte, die zu Beginn und am Ende in diesen Zustand geschrieben werden, zum Beispiel `true` und `false` oder `21` und `18`. Bitte beide ausfüllen |
 | Als bestätigt schreiben (ack) | Aus: Der Wert ist ein Befehl und schaltet zum Beispiel eine Lampe. Ein: Der Wert wird nur als Status eingetragen |
 | In Listen anzeigen | Aus: Der Termin wird nur ausgewertet und erscheint nicht in den Listen |
+
+Unter der Tabelle stehen zwei Einstellungen für die Suche:
+
+| Einstellung | Bedeutung |
+|---|---|
+| Groß-/Kleinschreibung bei der Ereignissuche ignorieren | „urlaub“ findet auch „Urlaub“ |
+| Exakte Übereinstimmung bei der Ereignissuche | Der Titel des Termins muss genau dem Namen des Ereignisses entsprechen. Sonst reicht es, wenn der Name im Titel vorkommt |
 
 **Beispiel:** Die Heizung soll im Urlaub auf 17 °C stehen und danach wieder auf 21 °C. Name `Urlaub`, Aktiv ein, bei „Zustands-ID“ die Solltemperatur auswählen, „Wert bei Beginn“ `17`, „Wert bei Ende“ `21`, „Als bestätigt schreiben (ack)“ aus.
 
