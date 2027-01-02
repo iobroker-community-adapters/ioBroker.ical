@@ -105,6 +105,7 @@ See [Switch with events](#switch-with-events).
 | `data.text` | List of the events as plain text, one line for every event with its location |
 | `data.table` | List of the events as JSON for table widgets and scripts |
 | `data.count`, `data.countTomorrow`, `data.countYesterday` | Number of events today, tomorrow and yesterday |
+| `data.next.*` | The next event, see [Next event](#next-event) |
 | `events.*` | State of the configured events |
 | `info.connection` | `true` if all calendars could be read |
 | `control.refresh` | Button to read the calendars immediately |
@@ -121,15 +122,27 @@ The most important fields in `data.table`:
 | `_allDay` | `true` for all-day events |
 | `_calName`, `_calColor` | Name and color of the calendar |
 
-Example for the JavaScript adapter that logs the next event:
+Example for the JavaScript adapter that logs all events:
 
 ```javascript
 const events = JSON.parse(getState('ical.0.data.table').val);
-const next = events.find(event => new Date(event._date) > new Date());
-if (next) {
-    log(`${next.event}, ${formatDate(new Date(next._date), 'DD.MM. hh:mm')}, location: ${next.location}`);
+for (const event of events) {
+    log(`${event.event}, ${formatDate(new Date(event._date), 'DD.MM. hh:mm')}, location: ${event.location}`);
 }
 ```
+
+### Next event
+These states always contain the next displayed event that has not started yet:
+
+| State | Content |
+|---|---|
+| `data.next.title` | Title |
+| `data.next.start`, `data.next.end` | Start and end as timestamp |
+| `data.next.location` | Location |
+| `data.next.calendar` | Name of the calendar |
+| `data.next.days` | Days until the start, `0` = today |
+
+Only events within the "Preview days" are known. If there is no further event, the texts are empty and the numbers are `null`.
 
 ## Switch with events
 
@@ -144,6 +157,24 @@ These states exist for every configured event:
 | `events.0.today.Vacation` | the event takes place today and is not over yet. If "Past days" is greater than 0, it stays `true` until midnight |
 | `events.1.Vacation` | the event takes place tomorrow |
 | `events.2.Vacation` and more | the event takes place in 2 days, up to the last preview day |
+
+There are two more states for the next matching event that has not started yet, for example to heat a room in time:
+
+| State | Content |
+|---|---|
+| `events.next.Vacation.start` | Start of the next event as timestamp |
+| `events.next.Vacation.days` | Days until the next event, `0` = today |
+
+Both are `null` if there is no such event within the "Preview days". Example for the JavaScript adapter that switches on the heating 2 hours before the event "Party":
+
+```javascript
+schedule('*/5 * * * *', () => {
+    const start = getState('ical.0.events.next.Party.start').val;
+    if (start && start - Date.now() < 2 * 60 * 60 * 1000) {
+        setState('0_userdata.0.heating', true);
+    }
+});
+```
 
 Spaces and some special characters of the name are omitted in the state.
 

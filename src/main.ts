@@ -13,6 +13,7 @@ import { getText } from './lib/getText';
 import { insertSorted } from './lib/insertSorted';
 import { isCalendarData } from './lib/isCalendarData';
 import { loadCalendar } from './lib/loadCalendar';
+import { NEXT_EVENTS_PREFIX, getDaysUntil, getNextEventChannel, getNextEventObjects } from './lib/nextEvent';
 import { getActiveEnd, getUpdateDelay } from './lib/nextUpdate';
 import { findChangedOccurrence, getChangedOccurrencesOutside, isExcludedDate } from './lib/occurrences';
 import { DEFAULT_INTERVAL, getPollDelay, normalizeInterval, scheduleToInterval } from './lib/pollInterval';
@@ -53,6 +54,8 @@ class Ical extends utils.Adapter {
     private occurrences: (Occurrence[] | undefined)[] = [];
     private tableEntries: TableEntry[] = [];
     private userEvents: UserEvent[] = [];
+    /** Names of the enabled user events for every channel in `events.next` */
+    private readonly nextEvents = new Map<string, string[]>();
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
@@ -171,6 +174,10 @@ class Ical extends utils.Adapter {
         }
 
         const existing = new Map(states.map(state => [removeNamespace(state._id, this.namespace), state]));
+        const existingNextEvents = [...existing.keys()].filter(id => id.startsWith(NEXT_EVENTS_PREFIX));
+        existingNextEvents.forEach(id => existing.delete(id));
+        await this.syncNextEvents(existingNextEvents);
+
         const configured = this.config.events.flatMap(config =>
             getUserEventsOfDays(config, days).map(event => ({ config, day: event.day, id: getEventStateId(event) })),
         );
@@ -231,6 +238,32 @@ class Ical extends utils.Adapter {
             .flatMap(config => getUserEventsOfDays(config, days))
             .sort((a, b) => a.day - b.day);
         await Promise.all(this.userEvents.map(event => this.initUserEvent(event)));
+    }
+
+    /**
+     * Create the states with the next date of the user events and remove those of deleted events.
+     *
+     * @param existing IDs of the existing states in `events.next`
+     */
+    private async syncNextEvents(existing: string[]): Promise<void> {
+        for (const { name, enabled } of this.config.events) {
+            const channel = getNextEventChannel(name);
+            // Different names can have the same ID, e.g. "My event" and "Myevent"
+            this.nextEvents.set(channel, [...(this.nextEvents.get(channel) ?? []), ...(enabled ? [name] : [])]);
+
+            for (const [id, obj] of Object.entries(getNextEventObjects(name))) {
+                if (!existing.includes(id)) {
+                    await this.setObjectNotExistsAsync(id, obj);
+                }
+            }
+        }
+
+        const unused = existing
+            .map(id => id.substring(0, id.lastIndexOf('.')))
+            .filter(channel => !this.nextEvents.has(channel));
+        for (const channel of new Set(unused)) {
+            await this.delObjectAsync(channel, { recursive: true });
+        }
     }
 
     /** Get the next days that already have a channel for user events, 1 is tomorrow. */
@@ -759,6 +792,7 @@ class Ical extends utils.Adapter {
             for (const occurrence of occurrences) {
                 await this.processOccurrence(occurrence, now);
             }
+            await this.writeNextEvents(occurrences, now);
             await this.displayDates(now);
         } catch (err) {
             this.logStateError('Cannot update states', err);
@@ -767,6 +801,41 @@ class Ical extends utils.Adapter {
             // Based on the time of this calculation, so a change in the meantime is not missed
             const delay = getUpdateDelay(occurrences, now, this.config.replaceDates) - (Date.now() - now.getTime());
             this.updateTimer = this.setTimeout(() => void this.updateStates(), Math.max(delay, 1));
+        }
+    }
+
+    /**
+     * Write the states for the next event and for the next date of every user event.
+     *
+     * The start is written last, so the other states are already correct if a script is triggered by it.
+     *
+     * @param occurrences expanded events of all calendars
+     * @param now time of the calculation
+     */
+    private async writeNextEvents(occurrences: Occurrence[], now: Date): Promise<void> {
+        // The table is sorted by date
+        const next = this.tableEntries.find(entry => entry._date > now);
+        await this.setStateChangedAsync('data.next.title', next?.event ?? '', true);
+        await this.setStateChangedAsync('data.next.location', next?.location ?? '', true);
+        await this.setStateChangedAsync('data.next.calendar', next?._calName ?? '', true);
+        await this.setStateChangedAsync('data.next.end', next?._end.getTime() ?? null, true);
+        await this.setStateChangedAsync('data.next.days', next ? getDaysUntil(next._date, now) : null, true);
+        await this.setStateChangedAsync('data.next.start', next?._date.getTime() ?? null, true);
+
+        const previewEnd = getPreviewEnd(now, this.config.daysPreview);
+        const upcoming = occurrences
+            .filter(({ event }) => event.start > now && event.start <= previewEnd)
+            .sort((a, b) => a.event.start.getTime() - b.event.start.getTime());
+        for (const [channel, names] of this.nextEvents) {
+            const start = upcoming
+                .find(({ summary }) => names.some(name => this.isNameMatching(summary, name)))
+                ?.event.start.getTime();
+            await this.setStateChangedAsync(
+                `${channel}.days`,
+                start === undefined ? null : getDaysUntil(start, now),
+                true,
+            );
+            await this.setStateChangedAsync(`${channel}.start`, start ?? null, true);
         }
     }
 

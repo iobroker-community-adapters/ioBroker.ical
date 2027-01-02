@@ -431,6 +431,26 @@
       "native": {}
     },
     {
+      "_id": "events.next",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Next date of every event (controlled by calendar)",
+          "de": "Nächster Termin je Ereignis (durch Kalender kontrolliert)",
+          "ru": "Следующая дата каждого события (контролируется календарем)",
+          "pt": "Próxima data de cada evento (controlado pelo calendário)",
+          "nl": "Volgende datum van elke gebeurtenis (bestuurd door kalender)",
+          "fr": "Prochaine date de chaque événement (contrôlé par calendrier)",
+          "it": "Prossima data di ogni evento (controllato dal calendario)",
+          "es": "Próxima fecha de cada evento (controlado por calendario)",
+          "pl": "Następna data każdego zdarzenia (kontrolowane przez kalendarz)",
+          "uk": "Наступна дата кожної події (контрольована календарем)",
+          "zh-cn": "每个事件的下一个日期（由日历控制）"
+        }
+      },
+      "native": {}
+    },
+    {
       "_id": "data",
       "type": "channel",
       "common": {
@@ -592,6 +612,170 @@
         "desc": "Text table with events",
         "type": "string",
         "role": "text",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Next event",
+          "de": "Nächster Termin",
+          "ru": "Следующее событие",
+          "pt": "Próximo evento",
+          "nl": "Volgende gebeurtenis",
+          "fr": "Prochain événement",
+          "it": "Prossimo evento",
+          "es": "Próximo evento",
+          "pl": "Następne zdarzenie",
+          "uk": "Наступна подія",
+          "zh-cn": "下一个事件"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.title",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Title of the next event",
+          "de": "Titel des nächsten Termins",
+          "ru": "Название следующего события",
+          "pt": "Título do próximo evento",
+          "nl": "Titel van de volgende gebeurtenis",
+          "fr": "Titre du prochain événement",
+          "it": "Titolo del prossimo evento",
+          "es": "Título del próximo evento",
+          "pl": "Tytuł następnego zdarzenia",
+          "uk": "Назва наступної події",
+          "zh-cn": "下一个事件的标题"
+        },
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.start",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Start of the next event",
+          "de": "Beginn des nächsten Termins",
+          "ru": "Начало следующего события",
+          "pt": "Início do próximo evento",
+          "nl": "Begin van de volgende gebeurtenis",
+          "fr": "Début du prochain événement",
+          "it": "Inizio del prossimo evento",
+          "es": "Inicio del próximo evento",
+          "pl": "Początek następnego zdarzenia",
+          "uk": "Початок наступної події",
+          "zh-cn": "下一个事件的开始时间"
+        },
+        "type": "number",
+        "role": "date.start",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.end",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "End of the next event",
+          "de": "Ende des nächsten Termins",
+          "ru": "Конец следующего события",
+          "pt": "Fim do próximo evento",
+          "nl": "Einde van de volgende gebeurtenis",
+          "fr": "Fin du prochain événement",
+          "it": "Fine del prossimo evento",
+          "es": "Fin del próximo evento",
+          "pl": "Koniec następnego zdarzenia",
+          "uk": "Кінець наступної події",
+          "zh-cn": "下一个事件的结束时间"
+        },
+        "type": "number",
+        "role": "date.end",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.location",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Location of the next event",
+          "de": "Ort des nächsten Termins",
+          "ru": "Место следующего события",
+          "pt": "Local do próximo evento",
+          "nl": "Locatie van de volgende gebeurtenis",
+          "fr": "Lieu du prochain événement",
+          "it": "Luogo del prossimo evento",
+          "es": "Lugar del próximo evento",
+          "pl": "Miejsce następnego zdarzenia",
+          "uk": "Місце наступної події",
+          "zh-cn": "下一个事件的地点"
+        },
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.calendar",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Calendar of the next event",
+          "de": "Kalender des nächsten Termins",
+          "ru": "Календарь следующего события",
+          "pt": "Calendário do próximo evento",
+          "nl": "Kalender van de volgende gebeurtenis",
+          "fr": "Calendrier du prochain événement",
+          "it": "Calendario del prossimo evento",
+          "es": "Calendario del próximo evento",
+          "pl": "Kalendarz następnego zdarzenia",
+          "uk": "Календар наступної події",
+          "zh-cn": "下一个事件的日历"
+        },
+        "type": "string",
+        "role": "text",
+        "read": true,
+        "write": false
+      },
+      "native": {}
+    },
+    {
+      "_id": "data.next.days",
+      "type": "state",
+      "common": {
+        "name": {
+          "en": "Days until the next event (0 = today)",
+          "de": "Tage bis zum nächsten Termin (0 = heute)",
+          "ru": "Дней до следующего события (0 = сегодня)",
+          "pt": "Dias até o próximo evento (0 = hoje)",
+          "nl": "Dagen tot de volgende gebeurtenis (0 = vandaag)",
+          "fr": "Jours jusqu'au prochain événement (0 = aujourd'hui)",
+          "it": "Giorni al prossimo evento (0 = oggi)",
+          "es": "Días hasta el próximo evento (0 = hoy)",
+          "pl": "Dni do następnego zdarzenia (0 = dzisiaj)",
+          "uk": "Днів до наступної події (0 = сьогодні)",
+          "zh-cn": "距下一个事件的天数（0 = 今天）"
+        },
+        "type": "number",
+        "role": "value",
         "read": true,
         "write": false
       },

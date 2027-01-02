@@ -44,6 +44,7 @@ With ioBroker.ical, you can perform various actions based on calendar events, su
 - (copilot) Adapter requires node.js >= 22.22.2 now
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
+- (Schimi1983) Added states for the next event (`data.next.*`) and for the next date of every configured event (`events.next.*`) (#327)
 - (Schimi1983) Added the missing channels above the states, e.g. `data` and `events.10` (#996)
 - (Schimi1983) Description and location in `data.table` are always texts, also if Outlook sends them with a language (#1004)
 
